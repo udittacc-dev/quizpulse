@@ -1,150 +1,310 @@
-
-  <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>QuizPulse — Daily Quiz Hub &amp; 2026 Obituaries</title>
+  <title>QuizPulse — Daily News, Trivia, Video Games, Films, Music &amp; Literature</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-slate-100 text-slate-900 min-h-screen">
 
-  <!-- TOP SITE HEADER -->
+  <!-- TOP NAVIGATION HEADER -->
   <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md">
-    <div class="max-w-[1440px] mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex flex-wrap items-center gap-3">
-        <h1 class="text-xl font-bold tracking-tight flex items-center gap-2">
+    <div class="max-w-[1440px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5">
+        <button onclick="switchMainView('news')" class="text-xl font-bold tracking-tight flex items-center gap-2 hover:opacity-90">
           <span>QuizPulse</span>
-          <span class="text-[11px] font-medium bg-amber-500 text-slate-950 px-2 py-0.5 rounded-full">Daily Quiz Hub</span>
-        </h1>
+          <span class="text-[11px] font-medium bg-amber-500 text-slate-950 px-2 py-0.5 rounded-full">Quiz Hub</span>
+        </button>
         <span id="dailySyncBadge"
-          class="text-xs bg-emerald-900/70 text-emerald-200 border border-emerald-700/70 px-2.5 py-1 rounded-full">
+          class="text-[11px] bg-emerald-900/70 text-emerald-200 border border-emerald-700/70 px-2.5 py-0.5 rounded-full">
           Checking daily update...
         </span>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2">
-        <a href="#memoriamColumn"
-          class="lg:hidden bg-purple-700 hover:bg-purple-600 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">
-          🕯️ Jump to Died in 2026
-        </a>
+      <!-- Main Section Headers -->
+      <nav class="flex flex-wrap items-center gap-1 bg-slate-800 p-1 rounded-xl border border-slate-700">
+        <button id="nav-news" onclick="switchMainView('news')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition bg-amber-500 text-slate-950">📰 News</button>
+        <button id="nav-trivia" onclick="switchMainView('trivia')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition text-slate-200 hover:text-white">💡 Trivia Hub</button>
+        <button id="nav-games" onclick="switchMainView('games')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition text-slate-200 hover:text-white">🎮 Video Games</button>
+        <button id="nav-memoriam" onclick="switchMainView('memoriam')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition text-slate-200 hover:text-white">🕯️ Died in 2026</button>
+        <button id="nav-films" onclick="switchMainView('films')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition text-slate-200 hover:text-white">🎬 Films</button>
+        <button id="nav-music" onclick="switchMainView('music')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition text-slate-200 hover:text-white">🎵 Music</button>
+        <button id="nav-lit" onclick="switchMainView('lit')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition text-slate-200 hover:text-white">📚 Lit &amp; Theatre</button>
+      </nav>
+
+      <div class="flex flex-wrap items-center gap-1.5">
         <button id="refreshAllBtn" onclick="runDailySync(true)"
-          class="bg-amber-500 hover:bg-amber-400 disabled:opacity-60 text-slate-950 font-semibold text-sm px-3.5 py-2 rounded-lg transition flex items-center gap-1.5">
+          class="bg-amber-500 hover:bg-amber-400 disabled:opacity-60 text-slate-950 font-semibold text-xs px-3 py-1.5 rounded-lg transition flex items-center gap-1">
           <span id="refreshSpinner" class="hidden animate-spin inline-block">⟳</span>
-          <span>Update All Now</span>
+          <span>Auto-Update Now</span>
         </button>
         <button id="savedFilterBtn" onclick="toggleSavedFilter()"
-          class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sm px-3 py-2 rounded-lg transition">
-          Saved Bank (<span id="savedCount">0</span>)
+          class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs px-2.5 py-1.5 rounded-lg">
+          Saved (<span id="savedCount">0</span>)
         </button>
         <button onclick="exportMarkdown()"
-          class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sm px-3 py-2 rounded-lg transition">
+          class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs px-2.5 py-1.5 rounded-lg">
           Export .MD
-        </button>
-        <button onclick="clearUnsaved()" title="Clear unsaved feed cache"
-          class="bg-slate-800 hover:bg-red-900/70 border border-slate-700 text-xs text-slate-300 px-2.5 py-2 rounded-lg transition">
-          Clear
         </button>
       </div>
     </div>
   </header>
 
-  <!-- Status Banner -->
-  <div class="max-w-[1440px] mx-auto px-4 pt-4">
-    <div id="statusBanner" class="hidden text-sm px-4 py-3 rounded-lg border"></div>
+  <div class="max-w-[1440px] mx-auto px-4 pt-3">
+    <div id="statusBanner" class="hidden text-sm px-4 py-2.5 rounded-lg border"></div>
   </div>
 
-  <!-- MAIN TWO-ZONE LAYOUT: LEFT = QUIZ ARTICLES | RIGHT = DIED IN 2026 COLUMN -->
-  <main class="max-w-[1440px] mx-auto px-4 py-5 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+  <!-- ===================================================================== -->
+  <!-- VIEW 1: HOMEPAGE — ONLY UPDATED NEWS + ALPHABETICAL VERTICAL SIDEBAR  -->
+  <!-- ===================================================================== -->
+  <div id="view-news" class="max-w-[1440px] mx-auto px-4 py-5 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <!-- LEFT VERTICAL SIDEBAR: ALPHABETICAL TOPICS -->
+    <aside class="lg:col-span-3 bg-white rounded-xl shadow-sm border border-slate-200 p-4 space-y-3 lg:sticky lg:top-20">
+      <div>
+        <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500">News Topics (A–Z)</h2>
+        <p class="text-[11px] text-slate-400">Updated live news only</p>
+      </div>
+      <div id="newsLeftSidebar" class="flex flex-col gap-1.5"></div>
+    </aside>
 
-    <!-- LEFT/MAIN AREA (8 cols): ARTICLES + SPORT + SECTIONS -->
-    <section class="lg:col-span-8 space-y-4">
-      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 class="text-xl font-bold text-slate-900">Informative Quiz Articles</h2>
-            <p class="text-xs text-slate-500">India · Bengal · Politics · Music · Geography · History · Sport</p>
-          </div>
-          <button id="refreshArtBtn" onclick="refreshArticles()"
-            class="bg-slate-900 hover:bg-slate-800 disabled:opacity-60 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">
-            ↻ Fetch Articles
+    <!-- RIGHT MAIN FEED: UPDATED NEWS ONLY -->
+    <section class="lg:col-span-9 space-y-4">
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-bold text-slate-900">Updated News Feed</h2>
+          <p class="text-xs text-slate-500">Fresh daily headlines automatically classified across topics</p>
+        </div>
+        <div class="flex flex-wrap gap-2 flex-1 md:max-w-md">
+          <input id="newsSearch" type="text" placeholder="Search today's news..." oninput="renderNews()"
+            class="flex-1 px-3 py-1.5 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          <button id="refreshNewsBtn" onclick="refreshNewsOnly()"
+            class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">
+            ↻ Refresh News
           </button>
         </div>
-
-        <!-- Section Pills (including Sport) -->
-        <div id="articleTabs" class="flex flex-wrap gap-2"></div>
-
-        <!-- Search + Source Filter + Topic/RSS Box -->
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5">
-          <input id="searchInput" type="text" placeholder="Search articles (e.g. Tagore, IPL, treaty, delta)..."
-            oninput="renderAll()"
-            class="md:col-span-4 px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
-
-          <select id="sourceTypeSelect" onchange="renderAll()"
-            class="md:col-span-2 px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
-            <option value="all">All Sources</option>
-            <option value="rss">News &amp; RSS</option>
-            <option value="wikipedia">Wikipedia</option>
-          </select>
-
-          <form onsubmit="fetchCustomTopicOrFeed(event)" class="md:col-span-6 flex gap-2">
-            <input id="customInput" type="text" required
-              placeholder="Fetch Wikipedia topic (e.g. 'Durand Cup') or RSS URL..."
-              class="flex-1 px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
-            <button type="submit" id="customBtn"
-              class="bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold px-3.5 py-2 rounded-lg transition whitespace-nowrap">
-              + Fetch
-            </button>
-          </form>
-        </div>
       </div>
 
-      <!-- Articles Cards Grid -->
-      <div id="articlesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-
-      <div id="articlesEmpty" class="hidden text-center py-12 bg-white rounded-xl border border-slate-200">
-        <p class="text-base font-semibold text-slate-700">No matching articles</p>
-        <p class="text-xs text-slate-500 mt-1">Try another section tab or click <strong>Update All Now</strong>.</p>
+      <div id="newsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+      <div id="newsEmpty" class="hidden text-center py-12 bg-white rounded-xl border border-slate-200 text-slate-500 text-sm">
+        No matching news right now. Click <strong>Refresh News</strong>.
       </div>
     </section>
+  </div>
 
-    <!-- RIGHT COLUMN (4 cols): FAMOUS PERSONALITIES WHO DIED IN 2026 -->
-    <aside id="memoriamColumn" class="lg:col-span-4 space-y-4 lg:sticky lg:top-20">
-      <div class="bg-gradient-to-br from-stone-900 via-purple-950 to-slate-900 text-white rounded-xl shadow-md border border-purple-900/60 p-4 space-y-3">
+  <!-- ===================================================================== -->
+  <!-- VIEW 2: TRIVIA HUB WITH SUB-HEADERS FOR ALL 17 TOPICS                 -->
+  <!-- ===================================================================== -->
+  <div id="view-trivia" class="hidden max-w-[1440px] mx-auto px-4 py-5 space-y-5">
+    <div class="bg-gradient-to-r from-teal-950 via-slate-900 to-indigo-950 text-white rounded-xl p-5 shadow-md space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-bold">💡 Trivia Hub — Topic Sub-Headers</h2>
+          <p class="text-xs text-teal-200">Animals · Authors · Bengal · Biology · Bollywood · Books · Geography · History · Hollywood · Institutions · Music · Paintings · Personalities · Politics · Renaissance · Sculptor · Theatre</p>
+        </div>
+        <button id="refreshTriviaBtn" onclick="refreshCurrentTriviaTopic()"
+          class="bg-teal-400 hover:bg-teal-300 text-slate-950 text-xs font-bold px-3.5 py-2 rounded-lg transition">
+          ↻ Auto-Fetch More Trivia for Topic
+        </button>
+      </div>
+
+      <!-- Sub-header buttons (A-Z) -->
+      <div id="triviaSubHeaders" class="flex flex-wrap gap-1.5"></div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5">
+        <input id="triviaSearch" type="text" placeholder="Search trivia clues & answers..." oninput="renderTrivia()"
+          class="md:col-span-6 px-3 py-2 rounded-lg text-sm text-slate-900 bg-white" />
+        <form onsubmit="fetchCustomTriviaTopic(event)" class="md:col-span-6 flex gap-2">
+          <input id="triviaWikiInput" type="text" required placeholder="Pull trivia on any specific subject (e.g. 'Michelangelo' or 'ISRO')..."
+            class="flex-1 px-3 py-2 rounded-lg text-sm text-slate-900 bg-white" />
+          <button type="submit" class="bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold px-4 py-2 rounded-lg whitespace-nowrap">
+            + Add Trivia
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <div id="triviaSubBanner" class="flex items-center justify-between bg-white border border-slate-200 rounded-xl px-4 py-2.5">
+      <h3 id="triviaActiveTitle" class="font-bold text-base text-slate-900">All Trivia Topics</h3>
+      <span id="triviaCountLabel" class="text-xs font-semibold text-slate-500">0 items</span>
+    </div>
+    <div id="triviaGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 3: FAMOUS VIDEO GAMES HEADER (AUTO-UPDATING)                     -->
+  <!-- ===================================================================== -->
+  <div id="view-games" class="hidden max-w-[1440px] mx-auto px-4 py-5 space-y-5">
+    <div class="bg-gradient-to-r from-violet-950 via-slate-900 to-cyan-950 text-white rounded-xl p-5 shadow-md space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="text-[10px] uppercase tracking-widest font-bold bg-cyan-400/20 text-cyan-200 border border-cyan-400/30 px-2 py-0.5 rounded-full">
+            Auto-Updating Gaming Vault
+          </span>
+          <h2 class="text-2xl font-bold mt-1">🎮 Famous Video Games &amp; 2026 Releases</h2>
+          <p class="text-xs text-cyan-200/80">Arcade legends to Game of the Year winners (GTA VI 2026, Clair Obscur 2025) — auto-updates with new releases</p>
+        </div>
+        <button id="refreshGamesBtn" onclick="refreshVideoGames()"
+          class="bg-cyan-400 hover:bg-cyan-300 text-slate-950 text-xs font-bold px-3.5 py-2 rounded-lg transition">
+          ↻ Fetch New 2026 Games &amp; News
+        </button>
+      </div>
+
+      <div id="gameEraTabs" class="flex flex-wrap gap-1.5"></div>
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5">
+        <input id="gameSearch" type="text" placeholder="Search video games, studios, GOTY, trivia..." oninput="renderGames()"
+          class="md:col-span-6 px-3 py-2 rounded-lg text-sm text-slate-900 bg-white" />
+        <form onsubmit="fetchCustomGame(event)" class="md:col-span-6 flex gap-2">
+          <input id="gameWikiInput" type="text" required placeholder="Add any game from Wikipedia (e.g. 'Red Dead Redemption 2')..."
+            class="flex-1 px-3 py-2 rounded-lg text-sm text-slate-900 bg-white" />
+          <button type="submit" class="bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold px-4 py-2 rounded-lg whitespace-nowrap">
+            + Add Game
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <div id="gamesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 4: FAMOUS PERSONALITIES WHO DIED IN 2026                         -->
+  <!-- ===================================================================== -->
+  <div id="view-memoriam" class="hidden max-w-[1440px] mx-auto px-4 py-5 space-y-5">
+    <div class="bg-gradient-to-r from-stone-900 via-purple-950 to-slate-900 text-white rounded-xl p-5 shadow-md space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <span class="text-[10px] uppercase tracking-widest font-bold bg-purple-400/20 text-purple-200 border border-purple-400/30 px-2 py-0.5 rounded-full">
             In Memoriam · 2026
           </span>
-          <h2 class="text-lg font-bold mt-1.5 leading-snug">🕯️ Famous Personalities Who Died in 2026</h2>
-          <p class="text-xs text-purple-200/80 mt-0.5">Sports icons, musicians, leaders, writers &amp; trailblazers</p>
+          <h2 class="text-2xl font-bold mt-1">🕯️ Famous Personalities Who Died in 2026</h2>
+          <p class="text-xs text-purple-200/80">Auto-updates from Wikipedia 2026 Deaths &amp; Obituary News</p>
         </div>
-
         <button id="refreshMemBtn" onclick="refreshMemoriam()"
-          class="w-full bg-purple-500 hover:bg-purple-400 disabled:opacity-60 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">
+          class="bg-purple-500 hover:bg-purple-400 text-white text-xs font-bold px-3.5 py-2 rounded-lg">
           ↻ Fetch Latest 2026 Deaths
         </button>
+      </div>
+      <div id="memoriamTabs" class="flex flex-wrap gap-1.5"></div>
+      <input id="memSearchInput" type="text" placeholder="Search 2026 personalities..." oninput="renderMemoriam()"
+        class="w-full md:w-1/2 px-3 py-2 rounded-lg text-sm text-slate-900 bg-white" />
+    </div>
+    <div id="memoriamGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+  </div>
 
-        <div id="memoriamTabs" class="flex flex-wrap gap-1.5"></div>
-        <input id="memSearchInput" type="text" placeholder="Search 2026 personalities..."
-          oninput="renderAll()"
-          class="w-full px-3 py-1.5 rounded-lg text-xs text-slate-900 bg-white/95 focus:outline-none focus:ring-2 focus:ring-purple-400" />
+  <!-- ===================================================================== -->
+  <!-- VIEW 5: FILMS (HOLLYWOOD & BOLLYWOOD 1930s-2020s)                     -->
+  <!-- ===================================================================== -->
+  <div id="view-films" class="hidden max-w-[1440px] mx-auto px-4 py-5 space-y-5">
+    <div class="bg-gradient-to-r from-rose-950 via-slate-900 to-amber-950 text-white rounded-xl p-5 shadow-md space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-bold">🎬 Cinema Vault: Top 20 Hollywood &amp; Bollywood (1930s–2020s)</h2>
+          <p class="text-xs text-rose-200">Decade-wise classics, directors &amp; quiz trivia</p>
+        </div>
+        <div class="flex gap-2">
+          <button id="filmInd-all" onclick="filmIndustry='all';renderFilms()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950">All Films</button>
+          <button id="filmInd-hollywood" onclick="filmIndustry='hollywood';renderFilms()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-white border border-slate-700">Hollywood</button>
+          <button id="filmInd-bollywood" onclick="filmIndustry='bollywood';renderFilms()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-white border border-slate-700">Bollywood</button>
+        </div>
+      </div>
+      <div id="filmDecadeTabs" class="flex flex-wrap gap-1.5"></div>
+      <input id="filmSearch" type="text" placeholder="Search film, director, year, trivia..." oninput="renderFilms()"
+        class="w-full md:w-1/2 px-3 py-2 rounded-lg text-sm text-slate-900 bg-white" />
+    </div>
+    <div id="filmDataNotice" class="hidden bg-amber-50 border border-amber-300 text-amber-900 text-sm px-4 py-3 rounded-xl"></div>
+    <div id="filmsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 6: MUSIC & BANDS BY DECADE                                       -->
+  <!-- ===================================================================== -->
+  <div id="view-music" class="hidden max-w-[1440px] mx-auto px-4 py-5 space-y-5">
+    <div class="bg-gradient-to-r from-indigo-950 via-purple-950 to-slate-900 text-white rounded-xl p-5 shadow-md space-y-4">
+      <div>
+        <h2 class="text-2xl font-bold">🎵 Music &amp; Bands Across Decades (1930s–2020s)</h2>
+        <p class="text-xs text-purple-200">Global bands, rock/jazz revolutions, Indian classical &amp; Bengal icons</p>
+      </div>
+      <div id="musicDecadeTabs" class="flex flex-wrap gap-1.5"></div>
+      <input id="musicSearch" type="text" placeholder="Search band, singer, raga, trivia..." oninput="renderMusic()"
+        class="w-full md:w-1/2 px-3 py-2 rounded-lg text-sm text-slate-900 bg-white" />
+    </div>
+    <div id="musicGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 7: LITERATURE BY COUNTRY, SAHITYA AKADEMI, JNANPITH & THEATRE    -->
+  <!-- ===================================================================== -->
+  <div id="view-lit" class="hidden max-w-[1440px] mx-auto px-4 py-5 space-y-6">
+    <div class="bg-gradient-to-r from-emerald-950 via-teal-950 to-slate-900 text-white rounded-xl p-5 shadow-md space-y-3">
+      <h2 class="text-2xl font-bold">📚 Literature, Literary Awards &amp; Bengali Theatre</h2>
+      <p class="text-xs text-emerald-200">Writers sorted by country · Bengali Sahitya Akademi column · Jnanpith trivia · Bengali Theatre &amp; Plays</p>
+      <input id="litGlobalSearch" type="text" placeholder="Search writers, books, plays, Sahitya Akademi, Jnanpith..." oninput="renderLitSection()"
+        class="w-full md:w-1/2 px-3 py-2 rounded-lg text-sm text-slate-900 bg-white" />
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div class="lg:col-span-8 space-y-6">
+        <section class="bg-white rounded-xl border border-slate-200 p-4 space-y-3 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-lg font-bold">🌍 Writers by Country (English-Writing Spotlight)</h3>
+            <label class="text-xs font-semibold flex items-center gap-1.5 text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200 cursor-pointer">
+              <input id="englishOnlyCheck" type="checkbox" onchange="renderLitSection()" class="accent-emerald-700" />
+              English Writers Only
+            </label>
+          </div>
+          <div id="countryTabs" class="flex flex-wrap gap-1.5"></div>
+          <div id="writersGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </section>
+
+        <section class="bg-white rounded-xl border border-slate-200 p-4 space-y-3 shadow-sm">
+          <h3 class="text-lg font-bold">🏆 Jnanpith Award Winners &amp; Trivia</h3>
+          <div id="jnanpithGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </section>
+
+        <section class="bg-white rounded-xl border border-slate-200 p-4 space-y-3 shadow-sm">
+          <h3 class="text-lg font-bold">🎭 Famous Bengali Theatre, Plays &amp; Trivia</h3>
+          <div id="theatreGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </section>
       </div>
 
-      <div id="memoriamList" class="space-y-3 lg:max-h-[75vh] lg:overflow-y-auto lg:pr-1"></div>
+      <aside class="lg:col-span-4 space-y-3 lg:sticky lg:top-20">
+        <div class="bg-gradient-to-br from-amber-900 via-orange-950 to-slate-900 text-white rounded-xl p-4 shadow-md">
+          <span class="text-[10px] uppercase tracking-widest font-bold bg-amber-400/20 text-amber-200 px-2 py-0.5 rounded-full">Sahitya Akademi · Bengali</span>
+          <h3 class="text-lg font-bold mt-1">🏅 Bengali Sahitya Akademi Winners</h3>
+        </div>
+        <div id="sahityaList" class="space-y-2.5 lg:max-h-[82vh] lg:overflow-y-auto lg:pr-1"></div>
+      </aside>
+    </div>
+  </div>
 
-      <div id="memoriamEmpty" class="hidden text-center py-8 bg-white rounded-xl border border-slate-200">
-        <p class="text-sm font-semibold text-slate-700">No matching 2026 personalities</p>
-      </div>
-    </aside>
-
-  </main>
+  <!-- Optional 400-Film Dataset -->
+  <script src="films_data.js"></script>
 
   <script>
-    const STORAGE_KEY = "quizpulse_items_v3";
-    const SYNC_DATE_KEY = "quizpulse_last_sync_date_v3";
+    // =========================================================================
+    // 1. STORAGE KEYS & NAVIGATION CONFIG
+    // =========================================================================
+    const NEWS_KEY = "quizpulse_news_v4";
+    const MEM_KEY = "quizpulse_mem_v4";
+    const GAMES_KEY = "quizpulse_games_v4";
+    const TRIVIA_KEY = "quizpulse_trivia_v4";
+    const SAVED_KEY = "quizpulse_saved_v4";
+    const SYNC_KEY = "quizpulse_sync_v4";
 
-    const ARTICLE_SECTIONS = ["All", "India", "Bengal", "Politics", "Music", "Geography", "History", "Sport"];
-    const MEMORIAM_SECTIONS = ["All", "India", "Bengal", "Sport", "Music", "Politics", "History"];
+    // STRICT ALPHABETICAL ORDER FOR HOMEPAGE NEWS SIDEBAR
+    const NEWS_TOPICS = ["All News", "Bengal", "Geography", "History", "India", "Music", "Politics", "Sport"];
+
+    // STRICT ALPHABETICAL ORDER FOR TRIVIA SUB-HEADERS (ALL 17 REQUESTED TOPICS)
+    const TRIVIA_TOPICS = [
+      "All", "Animals", "Authors", "Bengal", "Biology", "Bollywood", "Books",
+      "Geography", "History", "Hollywood", "Institutions", "Music",
+      "Paintings", "Personalities", "Politics", "Renaissance", "Sculptor", "Theatre"
+    ];
+
+    const GAME_ERAS = ["All", "1970s–80s", "1990s", "2000s", "2010s", "2020s", "2026 Releases"];
+    const DECADES = ["All", "1930s", "1940s", "1950s", "1960s", "1970s", "1980s", "1990s", "2000s", "2010s", "2020s"];
+    const MEMORIAM_SECTIONS = ["All", "Bengal", "History", "India", "Music", "Politics", "Sport"];
 
     const BADGE_COLORS = {
       India: "bg-orange-100 text-orange-800 border-orange-200",
@@ -154,417 +314,286 @@
       Geography: "bg-emerald-100 text-emerald-800 border-emerald-200",
       History: "bg-amber-100 text-amber-800 border-amber-200",
       Sport: "bg-sky-100 text-sky-800 border-sky-200",
-      General: "bg-slate-100 text-slate-700 border-slate-200",
+      General: "bg-slate-100 text-slate-700 border-slate-200"
     };
 
+    // =========================================================================
+    // 2. SEEDED CURATED DATA (GAMES, 17-TOPIC TRIVIA, 2026 DEATHS, MUSIC, LIT)
+    // =========================================================================
+    const SEED_GAMES = [
+      { era: "1970s–80s", year: 1972, title: "Pong (Atari)", studio: "Atari", trivia: "One of the earliest arcade video games; created by Allan Alcorn as a training exercise for Nolan Bushnell." },
+      { era: "1970s–80s", year: 1980, title: "Pac-Man", studio: "Namco", trivia: "Designed by Toru Iwatani inspired by a pizza with a missing slice; each of the four ghosts (Blinky, Pinky, Inky, Clyde) has a distinct AI." },
+      { era: "1970s–80s", year: 1984, title: "Tetris", studio: "Alexey Pajitnov", trivia: "Created in Moscow by Soviet engineer Alexey Pajitnov; named after Greek 'tetra' (four) and his favourite sport, tennis." },
+      { era: "1970s–80s", year: 1985, title: "Super Mario Bros.", studio: "Nintendo", trivia: "Directed by Shigeru Miyamoto; clouds and bushes in the original NES cartridge share the exact same sprite recolored." },
+      { era: "1990s", year: 1993, title: "Doom", studio: "id Software", trivia: "Pioneered 3D first-person shooters and network deathmatch; famously ported onto everything from calculators to pregnancy tests." },
+      { era: "1990s", year: 1996, title: "Pokémon Red & Blue", studio: "Game Freak", trivia: "Creator Satoshi Tajiri was inspired by childhood insect collecting; originally titled 'Pocket Monsters'." },
+      { era: "1990s", year: 1998, title: "The Legend of Zelda: Ocarina of Time", studio: "Nintendo", trivia: "Pioneered Z-targeting lock-on combat; highest-rated game on Metacritic (99/100)." },
+      { era: "1990s", year: 1998, title: "Half-Life", studio: "Valve", trivia: "Told its sci-fi story entirely through unbroken first-person perspective without cutscenes; birthed Counter-Strike as a mod." },
+      { era: "2000s", year: 2004, title: "World of Warcraft", studio: "Blizzard", trivia: "Its 2005 'Corrupted Blood' virtual plague bug was studied by real-world epidemiologists to model disease spread." },
+      { era: "2000s", year: 2004, title: "Grand Theft Auto: San Andreas", studio: "Rockstar North", trivia: "Best-selling PlayStation 2 game of all time, featuring CJ across Los Santos, San Fierro, and Las Venturas." },
+      { era: "2000s", year: 2009, title: "Minecraft", studio: "Mojang", trivia: "Created by Markus 'Notch' Persson in 6 days initially; best-selling video game in history (300M+ copies)." },
+      { era: "2010s", year: 2013, title: "The Last of Us", studio: "Naughty Dog", trivia: "Inspired by a BBC Planet Earth episode on Cordyceps fungus; later adapted into an Emmy-winning HBO series." },
+      { era: "2010s", year: 2015, title: "The Witcher 3: Wild Hunt", studio: "CD Projekt Red", trivia: "Based on Polish author Andrzej Sapkowski's books; its in-game card mini-game 'Gwent' became a standalone hit." },
+      { era: "2010s", year: 2018, title: "Red Dead Redemption 2", studio: "Rockstar Games", trivia: "Scripted with over 500,000 lines of dialogue and 300,000 animations across Arthur Morgan's story." },
+      { era: "2020s", year: 2022, title: "Elden Ring", studio: "FromSoftware", trivia: "Directed by Hidetaka Miyazaki with world-building mythology written by Game of Thrones author George R. R. Martin." },
+      { era: "2020s", year: 2023, title: "Baldur's Gate 3", studio: "Larian Studios", trivia: "First game ever to sweep Game of the Year at all five major ceremonies (TGA, BAFTA, DICE, GDC, Golden Joystick)." },
+      { era: "2020s", year: 2025, title: "Clair Obscur: Expedition 33", studio: "Sandfall Interactive", trivia: "Won a record 9 awards including Game of the Year at The Game Awards 2025." },
+      { era: "2026 Releases", year: 2026, title: "Grand Theft Auto VI", studio: "Rockstar Games", trivia: "Won 8 awards including Game of the Year at The Game Awards 2026 (Dec 10, 2026); set in Leonida / Vice City starring Jason Duval & Lucia Caminos." },
+      { era: "2026 Releases", year: 2026, title: "007 First Light & Resident Evil Requiem", studio: "IO Interactive / Capcom", trivia: "Both were 2026 Game of the Year nominees alongside Control Resonant & Phantom Blade Zero; Resident Evil won Best Adaptation at TGA 2026." }
+    ];
+
+    const SEED_TRIVIA = [
+      // Animals
+      { topic: "Animals", title: "Octopus Three Hearts", trivia: "An octopus has 3 hearts (two pump blood to gills, one to the body), 9 brains, and blue copper-based blood (hemocyanin)." },
+      { topic: "Animals", title: "Immortal Jellyfish", trivia: "Turritopsis dohrnii can revert from an adult back to its juvenile polyp stage when stressed, earning the nickname 'immortal jellyfish'." },
+      { topic: "Animals", title: "Royal Bengal Tiger Stripes", trivia: "Just like human fingerprints, no two Bengal tigers share the exact same stripe pattern—and the stripes are pigmented on their skin underneath the fur too." },
+      // Authors
+      { topic: "Authors", title: "Mary Shelley & Frankenstein", trivia: "Mary Shelley conceived Frankenstein at age 18 in 1816 ('The Year Without a Summer') during a ghost-story contest at Lord Byron's Lake Geneva villa." },
+      { topic: "Authors", title: "Rabindranath Tagore's Pen Name", trivia: "As a teenager, Tagore published poems under the pseudonym 'Bhanusingha' (Sun Lion) in Brajabuli dialect, fooling critics into thinking they were medieval texts." },
+      { topic: "Authors", title: "George Orwell's Indian Birth", trivia: "1984 author George Orwell (born Eric Arthur Blair) was born in 1903 in Motihari, Bihar, where his father worked in the Opium Department." },
+      // Bengal
+      { topic: "Bengal", title: "Rasogolla GI Tag & Nobin Chandra Das", trivia: "Calcutta's Nobin Chandra Das created the spongy modern Rasogolla in Baghbazar in 1868; his grandson K. C. Das pioneered canned Rasogolla in 1930." },
+      { topic: "Bengal", title: "Howrah Bridge Without Nuts & Bolts", trivia: "Opened in 1943, Kolkata's Howrah Bridge (Rabindra Setu) is a cantilever bridge built using 26,500 tonnes of steel held together by rivets—zero nuts or bolts." },
+      { topic: "Bengal", title: "India's First Metro Railway", trivia: "Kolkata Metro started commercial operations on October 24, 1984 (Esplanade to Bhowanipore), making it India's first underground metro system." },
+      // Biology
+      { topic: "Biology", title: "Mitochondrial DNA", trivia: "Human mitochondrial DNA is inherited almost exclusively from the mother, allowing geneticists to trace 'Mitochondrial Eve'." },
+      { topic: "Biology", title: "CRISP-R Bacterial Immune Memory", trivia: "CRISPR gene editing originated as a natural bacterial immune defence system discovered in E. coli and yogurt bacteria against viruses." },
+      { topic: "Biology", title: "J. C. Bose's Crescograph", trivia: "Kolkata scientist Jagadish Chandra Bose invented the Crescograph in the early 1900s to measure plant growth & electrical responses to stimuli." },
+      // Bollywood
+      { topic: "Bollywood", title: "Raja Harishchandra (1913)", trivia: "Dadasaheb Phalke's Raja Harishchandra was India's first full-length feature film; male actor Anna Salunke played the female lead Taramati." },
+      { topic: "Bollywood", title: "Sholay's Gabbar & Ramgarh", trivia: "Shot in Ramanagara (Karnataka), Sholay (1975) ran continuously at Mumbai's Minerva Theatre for over 5 years; Amjad Khan got Gabbar Singh's role after Danny Denzongpa dropped out." },
+      { topic: "Bollywood", title: "Mother India (1957) & Oscars", trivia: "Mehboob Khan's Mother India became the first Indian film nominated for the Academy Award for Best Foreign Language Film, losing by just 1 vote to Fellini's Nights of Cabiria." },
+      // Books
+      { topic: "Books", title: "Gitanjali's Train & Notebook", trivia: "Tagore translated Gitanjali into English prose-poems largely while convalescing in Shilaidaha and aboard the ship to London in 1912." },
+      { topic: "Books", title: "Don Quixote (1605)", trivia: "Cervantes' Don Quixote is widely considered the first modern European novel and gave English the word 'quixotic' and phrase 'tilting at windmills'." },
+      { topic: "Books", title: "Feluda's Debut (1965)", trivia: "Satyajit Ray introduced detective Pradosh C. Mitter ('Feluda') in December 1965 in the Bengali children's magazine Sandesh with 'Feludar Goyendagiri'." },
+      // Geography
+      { topic: "Geography", title: "Majuli & Sundarbans", trivia: "Majuli in Assam is the world's largest inhabited river island (Brahmaputra), while the Sundarbans in Bengal/Bangladesh is the largest mangrove forest." },
+      { topic: "Geography", title: "Point Nemo", trivia: "Point Nemo in the South Pacific Ocean is the oceanic pole of inaccessibility—so remote that orbiting astronauts on the ISS are often closer to it than people on land." },
+      { topic: "Geography", title: "Danube's 10 Countries", trivia: "The Danube flows through or borders 10 European countries—more than any other river on Earth—and passes through 4 national capitals." },
+      // History
+      { topic: "History", title: "Battle of Plassey (1757) & Rain", trivia: "On June 23, 1757, a sudden monsoon downpour soaked Siraj ud-Daulah's gunpowder while Robert Clive's troops covered theirs with tarpaulins." },
+      { topic: "History", title: "Rosetta Stone Scripts", trivia: "Discovered in 1799, the Rosetta Stone carries the same 196 BCE decree in three scripts: Egyptian hieroglyphs, Demotic, and Ancient Greek." },
+      { topic: "History", title: "Shortest War in History", trivia: "The Anglo-Zanzibar War of August 27, 1896 lasted between 38 and 45 minutes." },
+      // Hollywood
+      { topic: "Hollywood", title: "Citizen Kane's 'Rosebud'", trivia: "Orson Welles directed, co-wrote, and starred in Citizen Kane (1941) at age 25; 'Rosebud' was the childhood sled he left behind." },
+      { topic: "Hollywood", title: "The Wizard of Oz (1939) Sepia-to-Color", trivia: "Famous transition from Kansas sepia to Technicolor Oz was achieved without special effects—Dorothy's sepia-painted stand-in stepped back while Judy Garland in full color stepped forward." },
+      { topic: "Hollywood", title: "Jaws (1975) & Mechanical Shark", trivia: "The mechanical shark 'Bruce' broke down constantly, forcing Steven Spielberg to hide it—which accidentally created far greater suspense and invented the summer blockbuster." },
+      // Institutions
+      { topic: "Institutions", title: "Asiatic Society (1784)", trivia: "Founded in Kolkata on Jan 15, 1784 by Sir William Jones; housed the origins of the Indian Museum (1814), the oldest museum in Asia-Pacific." },
+      { topic: "Institutions", title: "Indian Statistical Institute (1931)", trivia: "Founded by Prasanta Chandra Mahalanobis in Kolkata; pioneered sample surveys and built India's early electronic computers." },
+      { topic: "Institutions", title: "University of Bologna (1088)", trivia: "Continuously operating since 1088 CE in Italy, it is the oldest university in the Western world and coined the term 'alma mater'." },
+      // Music
+      { topic: "Music", title: "Satyajit Ray's Film Scores", trivia: "Starting with Teen Kanya (1961), Satyajit Ray composed the background music for his own films—after earlier working with Ravi Shankar, Vilayat Khan, and Ali Akbar Khan." },
+      { topic: "Music", title: "Voyager Golden Record", trivia: "Launched in 1977, NASA's Voyager spacecraft carries Kesarbai Kerkar's classical raga 'Jaat Kahan Ho' (chosen by Carl Sagan & Robert Brown) alongside Chuck Berry & Bach." },
+      { topic: "Music", title: "The Beatles at Abbey Road", trivia: "The Beatles named their final recorded studio album 'Abbey Road' (1969) after the London street where EMI Studios stood, leading EMI to rename the studio itself." },
+      // Paintings
+      { topic: "Paintings", title: "Mona Lisa's 1911 Theft", trivia: "Leonardo da Vinci's Mona Lisa became the world's most famous painting only after Vincenzo Peruggia stole it from the Louvre in 1911; Pablo Picasso was briefly questioned!" },
+      { topic: "Paintings", title: "Abanindranath Tagore's 'Bharat Mata'", trivia: "Painted in 1905 during the Swadeshi movement, Abanindranath Tagore's watercolour 'Bharat Mata' became an iconic symbol of the Bengal School of Art." },
+      { topic: "Paintings", title: "Van Gogh's 'The Starry Night'", trivia: "Painted in June 1889 from the barred window of Saint-Paul-de-Mausole asylum in Saint-Rémy-de-Provence; Van Gogh sold only one verified painting in his lifetime." },
+      // Personalities
+      { topic: "Personalities", title: "Marie Curie's Two Nobels", trivia: "Marie Curie remains the only person in history to win Nobel Prizes in two different sciences: Physics (1903) and Chemistry (1911)." },
+      { topic: "Personalities", title: "Satyendra Nath Bose & 'Boson'", trivia: "Dhaka/Kolkata physicist S. N. Bose sent a short 1924 paper to Albert Einstein after a journal rejected it; Einstein translated it himself, and Paul Dirac named 'bosons' after him." },
+      { topic: "Personalities", title: "Charlie Chaplin's Lookalike Contest", trivia: "Legend holds Charlie Chaplin once entered a Charlie Chaplin lookalike contest incognito in San Francisco—and didn't win first place." },
+      // Politics
+      { topic: "Politics", title: "Handwritten Constitution of India", trivia: "Prem Behari Narain Raizada hand-wrote the original English Constitution of India in italic calligraphy (432 nibs used); Nandalal Bose & Shantiniketan artists illustrated its borders." },
+      { topic: "Politics", title: "First Country with Women's Suffrage", trivia: "New Zealand became the first self-governing nation to grant all women the right to vote in parliamentary elections in 1893." },
+      { topic: "Politics", title: "Smallest Country & Zero Capitals", trivia: "Vatican City is the smallest sovereign state by area (0.49 sq km), while Nauru is the only UN member state with no official capital city." },
+      // Renaissance
+      { topic: "Renaissance", title: "Bengal Renaissance & Hindu College (1817)", trivia: "Raja Ram Mohan Roy, David Hare, and Radhakanta Deb helped establish Hindu College (now Presidency University) in Calcutta in 1817, sparking the Bengal Renaissance." },
+      { topic: "Renaissance", title: "Gutenberg's Printing Press (~1440)", trivia: "Johannes Gutenberg's movable metal type in Mainz sparked Europe's Renaissance and Scientific Revolution by slashing book costs." },
+      { topic: "Renaissance", title: "Brunelleschi's Florence Dome", trivia: "Filippo Brunelleschi engineered the massive self-supporting brick dome of Florence Cathedral (1436) using a revolutionary herringbone brickwork pattern." },
+      // Sculptor
+      { topic: "Sculptor", title: "Ramkinkar Baij's 'Santhal Family'", trivia: "Created in 1938 at Shantiniketan using laterite gravel and cement, Ramkinkar Baij's 'Santhal Family' is hailed as India's first modern public sculpture." },
+      { topic: "Sculptor", title: "Michelangelo's 'David' & 'Pietà'", trivia: "Michelangelo carved 'David' from a flawed marble block rejected by two earlier sculptors, and 'Pietà' (age 24) is the only work he ever signed." },
+      { topic: "Sculptor", title: "Auguste Rodin's 'The Thinker'", trivia: "Originally created in 1880 as a small figure atop 'The Gates of Hell' representing poet Dante Alighieri contemplating the Inferno." },
+      // Theatre
+      { topic: "Theatre", title: "Globe Theatre Flag Colors", trivia: "In Shakespeare's London, theatres flew flags to signal the genre: White for Comedy, Black for Tragedy, and Red for History." },
+      { topic: "Theatre", title: "Binodini Dasi & Star Theatre (1883)", trivia: "Actress Noti Binodini sacrificed her savings to build Star Theatre in Kolkata; Girish Ghosh named it 'Star' instead of 'Binodini Theatre'." },
+      { topic: "Theatre", title: "Bertolt Brecht & 'Alienation Effect'", trivia: "German playwright Brecht used 'Verfremdungseffekt' (breaking the fourth wall) so audiences would think critically rather than passively cry; deeply influenced Utpal Dutt & Ajitesh Bandyopadhyay." }
+    ];
+
+    const MUSIC_CATALOG = [
+      { decade: "1930s", title: "Duke Ellington & Swing Era", region: "Global", trivia: "'It Don't Mean a Thing (If It Ain't Got That Swing)' (1931) coined the Swing era." },
+      { decade: "1930s", title: "K. L. Saigal & New Theatres Calcutta", region: "India / Bengal", trivia: "Starred in Devdas (1935) and Street Singer (1938) in Kolkata, shaping early playback singing." },
+      { decade: "1940s", title: "Bebop (Charlie Parker & Dizzy Gillespie)", region: "Global", trivia: "Transformed jazz into fast, virtuosic small-group improvisation at NYC's Minton's Playhouse." },
+      { decade: "1940s", title: "Lata Mangeshkar's Breakthrough (1949)", region: "India", trivia: "'Aayega Aanewala' from Mahal (1949) established her six-decade dominance." },
+      { decade: "1950s", title: "Elvis Presley & Chuck Berry", region: "Global", trivia: "Chuck Berry's 'Johnny B. Goode' (1958) was placed on NASA's Voyager Golden Record." },
+      { decade: "1950s", title: "Ravi Shankar & Ali Akbar Khan", region: "India / Bengal", trivia: "Ravi Shankar scored Pather Panchali (1955) overnight; Ali Akbar Khan recorded the first Western LP of Indian classical music in 1955." },
+      { decade: "1960s", title: "The Beatles & Rolling Stones", region: "Global", trivia: "George Harrison studied sitar under Ravi Shankar and played it on 'Norwegian Wood' (1965)." },
+      { decade: "1960s", title: "R. D. Burman & Hemanta Mukherjee", region: "India / Bengal", trivia: "Pioneered orchestral harmonies in Bengali Adhunik & Hindi cinema." },
+      { decade: "1970s", title: "Pink Floyd, Led Zeppelin & Queen", region: "Global", trivia: "Pink Floyd's 'Dark Side of the Moon' (1973) stayed on the Billboard 200 for 980+ weeks." },
+      { decade: "1970s", title: "Mohiner Ghoraguli (1975)", region: "Bengal", trivia: "Founded by Gautam Chattopadhyay in Kolkata—widely recognized as India's first Bangla rock band." },
+      { decade: "1980s", title: "Michael Jackson ('Thriller') & U2", region: "Global", trivia: "Thriller (1982) remains the best-selling album of all time (~70M+ copies)." },
+      { decade: "1980s", title: "Ilaiyaraaja & Nazia Hassan", region: "India", trivia: "Ilaiyaraaja fused Carnatic ragas with Western counterpoint; Nazia Hassan launched South Asian disco-pop." },
+      { decade: "1990s", title: "Nirvana, Radiohead & Oasis", region: "Global", trivia: "Nirvana's 'Nevermind' (1991) sparked the grunge era; Radiohead's 'OK Computer' (1997) redefined alt-rock." },
+      { decade: "1990s", title: "A. R. Rahman, Kabir Suman & Fossils", region: "India / Bengal", trivia: "Roja (1992) transformed Indian film sound; Kabir Suman launched Jibonmukhi Bangla song (1992); Fossils formed in 1998." },
+      { decade: "2000s", title: "Coldplay, Eminem & Linkin Park", region: "Global", trivia: "Linkin Park's 'Hybrid Theory' (2000) became the best-selling debut album of the 21st century." },
+      { decade: "2010s", title: "Kendrick Lamar, BTS & Arijit Singh", region: "Global / India", trivia: "Kendrick Lamar's 'DAMN.' (2017) won the Pulitzer Prize for Music; Murshidabad-born Arijit Singh ruled playback." },
+      { decade: "2020s", title: "RRR 'Naatu Naatu' & Zakir Hussain Grammys", region: "Global / India", trivia: "'Naatu Naatu' won India's first Best Original Song Oscar (2023); Zakir Hussain won 3 Grammys in 2024." }
+    ];
+
+    const WRITERS_CATALOG = [
+      { country: "India", author: "Rabindranath Tagore", english: true, works: "Gitanjali, The Home and the World", trivia: "First non-European Literature Nobel laureate (1913) for his own English translation of Gitanjali." },
+      { country: "India", author: "Amitav Ghosh", english: true, works: "The Shadow Lines, Ibis Trilogy", trivia: "First English-language writer to win India's Jnanpith Award (2018)." },
+      { country: "India", author: "Arundhati Roy & Salman Rushdie", english: true, works: "The God of Small Things; Midnight's Children", trivia: "Roy won the 1997 Booker Prize; Rushdie's Midnight's Children won the Booker of Bookers." },
+      { country: "India", author: "R. K. Narayan & Jhumpa Lahiri", english: true, works: "The Guide; Interpreter of Maladies", trivia: "Narayan created Malgudi; Lahiri won the 2000 Pulitzer Prize." },
+      { country: "UK", author: "William Shakespeare", english: true, works: "Hamlet, Macbeth, The Tempest", trivia: "Coined 1,700+ English words; co-owned the Globe Theatre." },
+      { country: "UK", author: "Jane Austen, Charles Dickens & Agatha Christie", english: true, works: "Pride and Prejudice; Great Expectations; Murder on the Orient Express", trivia: "Christie is the best-selling fiction author in history (~2B copies)." },
+      { country: "Ireland", author: "James Joyce, Samuel Beckett & W. B. Yeats", english: true, works: "Ulysses; Waiting for Godot; The Tower", trivia: "Yeats (1923 Nobel) wrote the foreword to Tagore's Gitanjali." },
+      { country: "USA", author: "Mark Twain, Harper Lee & Toni Morrison", english: true, works: "Huckleberry Finn; To Kill a Mockingbird; Beloved", trivia: "Morrison (1993) was the first Black woman to win the Nobel in Literature." },
+      { country: "Africa", author: "Chinua Achebe & Wole Soyinka (Nigeria)", english: true, works: "Things Fall Apart; Death and the King's Horseman", trivia: "Soyinka became Africa's first Literature Nobel winner (1986)." },
+      { country: "Canada & Australia", author: "Margaret Atwood & Peter Carey", english: true, works: "The Handmaid's Tale; True History of the Kelly Gang", trivia: "Both are two-time Booker Prize winners." },
+      { country: "Europe", author: "Leo Tolstoy, Dostoevsky, Kafka & Camus", english: false, works: "War and Peace; Crime and Punishment; The Metamorphosis; The Stranger", trivia: "Tolstoy corresponded directly with Mahatma Gandhi on non-violence." },
+      { country: "Latin America & Asia", author: "Gabriel García Márquez & Han Kang", english: false, works: "One Hundred Years of Solitude; The Vegetarian", trivia: "Márquez pioneered Magical Realism; Han Kang won the 2024 Literature Nobel." }
+    ];
+
+    const SAHITYA_BENGALI = [
+      { year: 1955, author: "Jibanananda Das", book: "Shreshtha Kabita", trivia: "First Bengali winner (posthumous); iconic poet of 'Banalata Sen'." },
+      { year: 1956, author: "Tarashankar Bandyopadhyay", book: "Arogya Niketan", trivia: "Set in Birbhum, depicting Ayurveda vs. modern medicine." },
+      { year: 1957, author: "Premendra Mitra", book: "Sagar Theke Phera", trivia: "Also created Bengali literature's famous tall-tale teller 'Ghanada'." },
+      { year: 1958, author: "Rajshekhar Basu ('Parasuram')", book: "Anandibai Ityadi Galpa", trivia: "Chemist, satirist, and creator of the Chalantika Bengali dictionary." },
+      { year: 1975, author: "Nirad C. Chaudhuri (English)", book: "Scholar Extraordinary", trivia: "Won the English Sahitya Akademi Award for his Max Müller biography." },
+      { year: 1976, author: "Maitreyi Devi", book: "Na Hanyate", trivia: "Title comes from the Bhagavad Gita ('It Does Not Die')." },
+      { year: 1977, author: "Shankha Ghosh", book: "Babarer Prarthana", trivia: "Also won the 2016 Jnanpith Award." },
+      { year: 1979, author: "Mahasweta Devi", book: "Aranyer Adhikar", trivia: "Chronicles tribal hero Birsa Munda's rebellion." },
+      { year: 1989, author: "Amitav Ghosh (English)", book: "The Shadow Lines", trivia: "Kolkata–Dhaka–London Partition novel; later won 2018 Jnanpith." },
+      { year: 2013, author: "Narayan Debnath (Special)", book: "Comics Lifetime Honour", trivia: "Creator of Handa Bhonda, Bantul the Great & Nonte Phonte." },
+      { year: 2018, author: "Sanjib Chattopadhyay", book: "Srikrishner Sesh Kata Din", trivia: "Also authored the cult comedy novel Lotakambal." },
+      { year: 2020, author: "Shankar (Mani Sankar Mukhopadhyay)", book: "Eka Eka Ekashi", trivia: "Author of Chowringee won at age 87; died Feb 2026." },
+      { year: 2021, author: "Bratya Basu", book: "Mirzaffar O Onnano Natok", trivia: "Playwright & actor honoured for historical/political plays." },
+      { year: 2023, author: "Swapnamoy Chakraborty", book: "Jaler Opor Pani", trivia: "Explores rural Bengal and communal harmony." },
+      { year: 2025, author: "Prasun Bandyopadhyay", book: "Shrestha Kabita", trivia: "Latest Bengali laureate (2024 Bengali award was deferred)." }
+    ];
+
+    const JNANPITH_TRIVIA = [
+      { badge: "1st Ever (1965)", winner: "G. Sankara Kurup (Malayalam)", work: "Odakkuzhal", trivia: "Carries ₹11 lakh & a bronze Vagdevi statuette." },
+      { badge: "1st Bengali (1966)", winner: "Tarashankar Bandyopadhyay", work: "Ganadevata", trivia: "2nd Jnanpith overall; portrays rural Birbhum." },
+      { badge: "2nd Bengali (1971)", winner: "Bishnu Dey", work: "Smriti Satta Bhavishyat", trivia: "Presidency professor & modernist poet." },
+      { badge: "1st Woman Ever (1976)", winner: "Ashapoorna Devi (Bengali)", work: "Pratham Pratisruti", trivia: "First woman in India to win the Jnanpith Award." },
+      { badge: "4th–6th Bengali (1991, 1996, 2016)", winner: "Subhash Mukhopadhyay, Mahasweta Devi & Shankha Ghosh", work: "Lifetime Contribution", trivia: "All honoured for lifetime contributions to Bengali literature." },
+      { badge: "1st English (2018 · 54th)", winner: "Amitav Ghosh", work: "Lifetime Contribution", trivia: "First English-language Jnanpith laureate." },
+      { badge: "58th–60th (2023–2025)", winner: "Gulzar & Rambhadracharya (2023); Vinod Kumar Shukla (2024); Vairamuthu (2025)", work: "Urdu, Sanskrit, Hindi & Tamil", trivia: "Vinod Kumar Shukla was the first winner from Chhattisgarh; Vairamuthu is the 60th laureate." }
+    ];
+
+    const BENGALI_THEATRE = [
+      { year: "1854", play: "Kulinkulasarbasva — Ramnarain Tarkaratna", trivia: "First original Bengali social drama written for stage, satirizing Kulin polygamy." },
+      { year: "1860", play: "Nil Darpan — Dinabandhu Mitra", trivia: "Exposed British indigo atrocities; translated by Michael Madhusudan Dutt & led to Rev. James Long's trial." },
+      { year: "1872", play: "National Theatre & Girish Chandra Ghosh", trivia: "First public commercial Bengali theatre opened Dec 7, 1872 in Baghbazar with Nil Darpan." },
+      { year: "1883", play: "Binodini Dasi (Noti Binodini) & Star Theatre", trivia: "Built Star Theatre in Hatibagan; blessed by Ramakrishna Paramahamsa after Chaitanya Lila (1884)." },
+      { year: "1944", play: "Nabanna — Bijon Bhattacharya & Sambhu Mitra (IPTA)", trivia: "Staged during the Bengal Famine; sparked India's Group Theatre movement." },
+      { year: "1948", play: "Bohurupee (Sambhu & Tripti Mitra)", trivia: "Staged iconic productions of Tagore's Raktakarabi, Ibsen's Putul Khela & Raja Oedipus." },
+      { year: "1959–71", play: "Angar, Kallol & Tiner Talwar — Utpal Dutt", trivia: "Staged at Minerva Theatre; Ravi Shankar scored Angar; Kallol depicted the 1946 RIN Mutiny." },
+      { year: "1963–74", play: "Evam Indrajit & Michhil — Badal Sircar", trivia: "Pioneered 'Third Theatre' (anganmancha)—courtyard performances without tickets or stage lights." },
+      { year: "1977", play: "Sajano Bagan — Manoj Mitra (Sundaram)", trivia: "Adapted into Tapan Sinha's classic film Banchharamer Bagan (1980)." }
+    ];
+
+    const VERIFIED_2026_DEATHS = [
+      { title: "Asha Bhosle (1933–2026)", meta_date: "April 12, 2026 · Age 92", url: "https://en.wikipedia.org/wiki/Asha_Bhosle", summary: "Legendary Indian playback singer Asha Bhosle passed away in Mumbai on April 12, 2026, at age 92.", source_name: "Verified 2026", source_hint: "Music", published_at: "2026-04-12T10:00:00Z" },
+      { title: "Jaspal Rana (1976–2026)", meta_date: "June 12, 2026 · Age 49", url: "https://en.wikipedia.org/wiki/Jaspal_Rana", summary: "Indian pistol shooting legend (15 CWG medals) and coach Jaspal Rana passed away on June 12, 2026, aged 49.", source_name: "Verified 2026", source_hint: "Sport", published_at: "2026-06-12T10:00:00Z" },
+      { title: "Raja Randhir Singh (1946–2026)", meta_date: "May 27, 2026 · Age 79", url: "https://en.wikipedia.org/wiki/Randhir_Singh_(sport_shooter)", summary: "Former OCA President & 1978 Asian Games shooting gold medallist passed away on May 27, 2026, aged 79.", source_name: "Verified 2026", source_hint: "Sport", published_at: "2026-05-27T10:00:00Z" },
+      { title: "Mani Sankar Mukhopadhyay 'Sankar' (1933–2026)", meta_date: "February 20, 2026 · Age 93", url: "https://en.wikipedia.org/wiki/Mani_Sankar_Mukherjee", summary: "Eminent Bengali author of Chowringee & Seemabaddha died in Kolkata on February 20, 2026, aged 93.", source_name: "Verified 2026", source_hint: "Bengal", published_at: "2026-02-20T10:00:00Z" },
+      { title: "C. D. Gopinath (1930–2026)", meta_date: "April 9, 2026 · Age 96", url: "https://en.wikipedia.org/wiki/C._D._Gopinath", summary: "Former Indian Test cricketer from India's 1952 first Test victory against England passed away on April 9, 2026.", source_name: "Verified 2026", source_hint: "Sport", published_at: "2026-04-09T10:00:00Z" },
+      { title: "Manoj Kothari (1958–2026)", meta_date: "January 2026 · Age 67", url: "https://en.wikipedia.org/wiki/Manoj_Kothari", summary: "Former World Billiards Champion & India's national billiards coach passed away in January 2026, aged 67.", source_name: "Verified 2026", source_hint: "Sport", published_at: "2026-01-08T10:00:00Z" },
+      { title: "Abhijit Gangopadhyay (1962–2026)", meta_date: "December 1, 2026", url: "https://en.wikipedia.org/wiki/Abhijit_Gangopadhyay", summary: "Former Calcutta High Court judge and Tamluk Lok Sabha MP passed away on December 1, 2026.", source_name: "Verified 2026", source_hint: "Bengal", published_at: "2026-12-01T10:00:00Z" },
+      { title: "Madan Mitra (1954–2026)", meta_date: "December 4, 2026 · Age 72", url: "https://en.wikipedia.org/wiki/Madan_Mitra", summary: "Veteran West Bengal politician and former state minister passed away in Kolkata on December 4, 2026.", source_name: "Verified 2026", source_hint: "Bengal", published_at: "2026-12-04T10:00:00Z" },
+      { title: "Teejan Bai (1956–2026)", meta_date: "July 5, 2026 · Age 70", url: "https://en.wikipedia.org/wiki/Teejan_Bai", summary: "Padma Vibhushan Pandavani folk exponent died in Raipur on July 5, 2026, aged 70.", source_name: "Verified 2026", source_hint: "Music", published_at: "2026-07-05T10:00:00Z" },
+      { title: "Dolly Parton (1946–2026)", meta_date: "August 25, 2026 · Age 80", url: "https://en.wikipedia.org/wiki/Dolly_Parton", summary: "American country music icon passed away on August 25, 2026, aged 80.", source_name: "Verified 2026", source_hint: "Music", published_at: "2026-08-25T10:00:00Z" },
+      { title: "King Harald V of Norway (1937–2026)", meta_date: "August 28, 2026 · Age 89", url: "https://en.wikipedia.org/wiki/Harald_V_of_Norway", summary: "King Harald V of Norway passed away on August 28, 2026, after reigning for 35 years.", source_name: "Verified 2026", source_hint: "Politics", published_at: "2026-08-28T10:00:00Z" }
+    ];
+
+    // =========================================================================
+    // 3. LIVE RSS & WIKIPEDIA AUTO-UPDATERS
+    // =========================================================================
     const RSS_SOURCES = [
       { name: "The Hindu - National", url: "https://www.thehindu.com/news/national/feeder/default.rss", hint: "India" },
       { name: "The Hindu - Sport", url: "https://www.thehindu.com/sport/feeder/default.rss", hint: "Sport" },
-      { name: "BBC News - India", url: "https://feeds.bbci.co.uk/news/world/asia/india/rss.xml", hint: "India" },
-      { name: "BBC News - World", url: "https://feeds.bbci.co.uk/news/world/rss.xml", hint: "Politics" },
+      { name: "BBC India", url: "https://feeds.bbci.co.uk/news/world/asia/india/rss.xml", hint: "India" },
+      { name: "BBC World", url: "https://feeds.bbci.co.uk/news/world/rss.xml", hint: "Politics" },
       { name: "BBC Sport", url: "https://feeds.bbci.co.uk/sport/rss.xml", hint: "Sport" },
       { name: "Scroll.in", url: "https://feeds.feedburner.com/ScrollinArticles.rss", hint: "India" },
-      {
-        name: "Google News - Bengal",
-        url: "https://news.google.com/rss/search?q=" + encodeURIComponent("West Bengal OR Kolkata heritage culture history") + "&hl=en-IN&gl=IN&ceid=IN:en",
-        hint: "Bengal"
-      },
-      {
-        name: "Google News - Indian Sport",
-        url: "https://news.google.com/rss/search?q=" + encodeURIComponent("India cricket OR football OR chess OR Olympic sports") + "&hl=en-IN&gl=IN&ceid=IN:en",
-        hint: "Sport"
-      },
+      { name: "Google News - Bengal", url: "https://news.google.com/rss/search?q=" + encodeURIComponent("West Bengal OR Kolkata news heritage") + "&hl=en-IN&gl=IN&ceid=IN:en", hint: "Bengal" },
+      { name: "Google News - Sport", url: "https://news.google.com/rss/search?q=" + encodeURIComponent("India cricket OR football OR chess OR Olympic") + "&hl=en-IN&gl=IN&ceid=IN:en", hint: "Sport" },
       { name: "NPR Music", url: "https://feeds.npr.org/1039/rss.xml", hint: "Music" },
       { name: "Atlas Obscura", url: "https://www.atlasobscura.com/feeds/latest", hint: "Geography" },
-      { name: "BBC Science & Env", url: "https://feeds.bbci.co.uk/news/science_and_environment/rss.xml", hint: "Geography" },
-      { name: "Smithsonian History", url: "https://www.smithsonianmag.com/rss/history/", hint: "History" },
-      { name: "Open Culture", url: "https://www.openculture.com/feed", hint: "History" }
+      { name: "Smithsonian History", url: "https://www.smithsonianmag.com/rss/history/", hint: "History" }
     ];
 
-    const MEMORIAM_RSS_SOURCES = [
-      {
-        name: "Google News - India Obituaries 2026",
-        url: "https://news.google.com/rss/search?q=" + encodeURIComponent('"passed away" OR "passes away" India 2026') + "&hl=en-IN&gl=IN&ceid=IN:en",
-        hint: "India"
-      },
-      {
-        name: "Google News - Bengal Obituaries 2026",
-        url: "https://news.google.com/rss/search?q=" + encodeURIComponent('("passed away" OR "dies") (Kolkata OR "West Bengal" OR Bengali) 2026') + "&hl=en-IN&gl=IN&ceid=IN:en",
-        hint: "Bengal"
-      },
-      {
-        name: "Google News - Sports Obituaries 2026",
-        url: "https://news.google.com/rss/search?q=" + encodeURIComponent('("passed away" OR "dies at") (cricketer OR footballer OR olympian OR athlete) 2026') + "&hl=en-IN&gl=IN&ceid=IN:en",
-        hint: "Sport"
-      }
+    const MEMORIAM_RSS = [
+      { name: "Google News - India Obituaries", url: "https://news.google.com/rss/search?q=" + encodeURIComponent('"passed away" India 2026') + "&hl=en-IN&gl=IN&ceid=IN:en", hint: "India" },
+      { name: "Google News - Bengal Obituaries", url: "https://news.google.com/rss/search?q=" + encodeURIComponent('("passed away" OR "dies") (Kolkata OR Bengal) 2026') + "&hl=en-IN&gl=IN&ceid=IN:en", hint: "Bengal" },
+      { name: "Google News - Sport Obituaries", url: "https://news.google.com/rss/search?q=" + encodeURIComponent('("passed away" OR "dies at") (cricketer OR olympian OR athlete) 2026') + "&hl=en-IN&gl=IN&ceid=IN:en", hint: "Sport" }
     ];
 
-    const WIKI_SEEDS = {
-      Bengal: [
-        "Bengal Renaissance", "History of Kolkata", "Sundarbans", "Battle of Plassey",
-        "Bishnupur terracotta temples", "Satyajit Ray", "Darjeeling Himalayan Railway", "Murshidabad"
-      ],
-      India: [
-        "Indus Valley Civilisation", "Chola dynasty", "Ajanta Caves",
-        "ISRO", "Maratha Empire", "Vijayanagara Empire"
-      ],
-      Politics: [
-        "Constitution of India", "Constituent Assembly of India", "Treaty of Westphalia",
-        "Non-Aligned Movement", "United Nations Security Council", "Magna Carta"
-      ],
-      Music: [
-        "Hindustani classical music", "Carnatic music", "Rabindra Sangeet",
-        "Jazz", "Ali Akbar Khan", "Raga"
-      ],
-      Geography: [
-        "Brahmaputra River", "Andaman and Nicobar Islands", "Great Rift Valley",
-        "Strait of Malacca", "Western Ghats", "Atacama Desert"
-      ],
-      History: [
-        "Silk Road", "Rosetta Stone", "Maurya Empire",
-        "Library of Alexandria", "Late Bronze Age collapse", "Printing press"
-      ],
-      Sport: [
-        "Durand Cup", "1983 Cricket World Cup", "Mohun Bagan Super Giant",
-        "Viswanathan Anand", "Summer Olympic Games", "Asian Games"
-      ]
+    const GAME_RSS = [
+      { name: "Google News - Video Games", url: "https://news.google.com/rss/search?q=" + encodeURIComponent('"video game" OR "Game Awards" OR "GTA" 2026') + "&hl=en-IN&gl=IN&ceid=IN:en" }
+    ];
+
+    const TRIVIA_WIKI_SEEDS = {
+      Animals: "Endemic fauna", Authors: "Nobel Prize in Literature", Bengal: "Kolkata heritage",
+      Biology: "Nobel Prize in Physiology or Medicine", Bollywood: "Dadasaheb Phalke Award", Books: "Booker Prize",
+      Geography: "UNESCO World Heritage Site", History: "Archaeological discovery", Hollywood: "Academy Award for Best Picture",
+      Institutions: "Historic university", Music: "Grammy Hall of Fame", Paintings: "Famous oil painting",
+      Personalities: "Bharat Ratna", Politics: "Constitutional history", Renaissance: "Italian Renaissance",
+      Sculptor: "Famous bronze marble sculpture", Theatre: "Bengali theatre playwright"
     };
 
-    const VERIFIED_2026_DEATHS = [
-      {
-        title: "Asha Bhosle (1933–2026)",
-        meta_date: "April 12, 2026 · Age 92",
-        url: "https://en.wikipedia.org/wiki/Asha_Bhosle",
-        summary: "Legendary Indian playback singer Asha Bhosle passed away in Mumbai on April 12, 2026, at age 92. Known as 'Asha Tai', she recorded roughly 12,000 songs across eight decades alongside her sister Lata Mangeshkar.",
-        source_name: "Verified 2026 Obituaries",
-        source_type: "curated",
-        source_hint: "Music",
-        published_at: "2026-04-12T10:00:00Z"
-      },
-      {
-        title: "Jaspal Rana (1976–2026)",
-        meta_date: "June 12, 2026 · Age 49",
-        url: "https://en.wikipedia.org/wiki/Jaspal_Rana",
-        summary: "Indian shooting legend and national pistol coach Jaspal Rana passed away in New Delhi on June 12, 2026, at age 49. He won 15 Commonwealth Games medals (9 gold) across 1994–2006 and mentored India's Olympic pistol shooters.",
-        source_name: "Verified 2026 Obituaries",
-        source_type: "curated",
-        source_hint: "Sport",
-        published_at: "2026-06-12T10:00:00Z"
-      },
-      {
-        title: "Raja Randhir Singh (1946–2026)",
-        meta_date: "May 27, 2026 · Age 79",
-        url: "https://en.wikipedia.org/wiki/Randhir_Singh_(sport_shooter)",
-        summary: "Veteran Indian trap shooter and Olympic Council of Asia (OCA) President Raja Randhir Singh passed away on May 27, 2026, at age 79. He won India's first Asian Games shooting gold medal in 1978 and competed in five consecutive Olympics.",
-        source_name: "Verified 2026 Obituaries",
-        source_type: "curated",
-        source_hint: "Sport",
-        published_at: "2026-05-27T10:00:00Z"
-      },
-      {
-        title: "Mani Sankar Mukhopadhyay 'Sankar' (1933–2026)",
-        meta_date: "February 20, 2026 · Age 93",
-        url: "https://en.wikipedia.org/wiki/Mani_Sankar_Mukherjee",
-        summary: "Eminent Bengali author Mani Sankar Mukhopadhyay ('Sankar') died in Kolkata on February 20, 2026, aged 93. He wrote classics such as Chowringee, Seemabaddha, and Jana Aranya, inspiring films by Satyajit Ray.",
-        source_name: "Verified 2026 Obituaries",
-        source_type: "curated",
-        source_hint: "Bengal",
-        published_at: "2026-02-20T10:00:00Z"
-      },
-      {
-        title: "C. D. Gopinath (1930–2026)",
-        meta_date: "April 9, 2026 · Age 96",
-        url: "https://en.wikipedia.org/wiki/C._D._Gopinath",
-        summary: "Former Indian Test cricketer C. D. Gopinath (India Test Cap 55) died on April 9, 2026, aged 96. He was part of the squad that won India's historic first-ever Test match against England in 1952.",
-        source_name: "Verified 2026 Obituaries",
-        source_type: "curated",
-        source_hint: "Sport",
-        published_at: "2026-04-09T10:00:00Z"
-      },
-      {
-        title: "Manoj Kothari (1958–2026)",
-        meta_date: "January 2026 · Age 67",
-        url: "https://en.wikipedia.org/wiki/Manoj_Kothari",
-        summary: "Former World Billiards Champion and Chief National Coach of India's billiards team Manoj Kothari died in January 2026 at age 67. He received the Major Dhyan Chand Award in 2005.",
-        source_name: "Verified 2026 Obituaries",
-        source_type: "curated",
-        source_hint: "Sport",
-        published_at: "2026-01-08T10:00:00Z"
-      },
-      {
-        title: "Abhijit Gangopadhyay (1962–2026)",
-        meta_date: "December 1, 2026",
-        url: "https://en.wikipedia.org/wiki/Abhijit_Gangopadhyay",
-        summary: "Former Calcutta High Court judge and West Bengal Lok Sabha MP from Tamluk, Abhijit Gangopadhyay, passed away on December 1, 2026.",
-        source_name: "Verified 2026 Obituaries",
-        source_type: "curated",
-        source_hint: "Bengal",
-        published_at: "2026-12-01T10:00:00Z"
-      },
-      {
-        title: "Madan Mitra (1954–2026)",
-        meta_date: "December 4, 2026 · Age 72",
-        url: "https://en.wikipedia.org/wiki/Madan_Mitra",
-        summary: "Veteran West Bengal politician and former state minister Madan Mitra passed away in Kolkata on December 4, 2026, at age 72.",
-        source_name: "Verified 2026 Obituaries",
-        source_type: "curated",
-        source_hint: "Bengal",
-        published_at: "2026-12-04T10:00:00Z"
-      },
-      {
-        title: "Teejan Bai (1956–2026)",
-        meta_date: "July 5, 2026 · Age 70",
-        url: "https://en.wikipedia.org/wiki/Teejan_Bai",
-        summary: "Renowned Pandavani folk exponent Teejan Bai died in Raipur on July 5, 2026, aged 70. She received the Padma Shri, Padma Bhushan, and Padma Vibhushan for narrating the Mahabharata in folk song.",
-        source_name: "Verified 2026 Obituaries",
-        source_type: "curated",
-        source_hint: "Music",
-        published_at: "2026-07-05T10:00:00Z"
-      },
-      {
-        title: "Suresh Kalmadi (1944–2026)",
-        meta_date: "January 2026 · Age 81",
-        url: "https://en.wikipedia.org/wiki/Suresh_Kalmadi",
-        summary: "Former Indian Olympic Association (IOA) president and Congress MP Suresh Kalmadi passed away in Pune in January 2026, aged 81.",
-        source_name: "Verified 2026 Obituaries",
-        source_type: "curated",
-        source_hint: "Sport",
-        published_at: "2026-01-06T10:00:00Z"
-      },
-      {
-        title: "Mary Rand (1940–2026)",
-        meta_date: "March 26, 2026 · Age 86",
-        url: "https://en.wikipedia.org/wiki/Mary_Rand",
-        summary: "British Olympic gold medallist Mary Rand passed away on March 26, 2026, aged 86. She won long jump gold at the 1964 Tokyo Olympics while setting a world record.",
-        source_name: "Verified 2026 Obituaries",
-        source_type: "curated",
-        source_hint: "Sport",
-        published_at: "2026-03-26T10:00:00Z"
-      },
-      {
-        title: "Dolly Parton (1946–2026)",
-        meta_date: "August 25, 2026 · Age 80",
-        url: "https://en.wikipedia.org/wiki/Dolly_Parton",
-        summary: "American country music legend Dolly Parton passed away on August 25, 2026, at age 80. She wrote classics including Jolene and I Will Always Love You.",
-        source_name: "Verified 2026 Obituaries",
-        source_type: "curated",
-        source_hint: "Music",
-        published_at: "2026-08-25T10:00:00Z"
-      },
-      {
-        title: "Sonny Rollins (1930–2026)",
-        meta_date: "May 2026 · Age 95",
-        url: "https://en.wikipedia.org/wiki/Sonny_Rollins",
-        summary: "Influential American jazz tenor saxophonist Sonny Rollins died in May 2026 at age 95, famed for the 1956 album Saxophone Colossus.",
-        source_name: "Verified 2026 Obituaries",
-        source_type: "curated",
-        source_hint: "Music",
-        published_at: "2026-05-15T10:00:00Z"
-      },
-      {
-        title: "Gladys West (1930–2026)",
-        meta_date: "January 17, 2026 · Age 95",
-        url: "https://en.wikipedia.org/wiki/Gladys_West",
-        summary: "American mathematician Gladys West passed away on January 17, 2026, at age 95; her satellite geodesy modelling laid the foundation for GPS.",
-        source_name: "Verified 2026 Obituaries",
-        source_type: "curated",
-        source_hint: "History",
-        published_at: "2026-01-17T10:00:00Z"
-      },
-      {
-        title: "King Harald V of Norway (1937–2026)",
-        meta_date: "August 28, 2026 · Age 89",
-        url: "https://en.wikipedia.org/wiki/Harald_V_of_Norway",
-        summary: "King Harald V of Norway passed away on August 28, 2026, at age 89 after reigning for 35 years since 1991.",
-        source_name: "Verified 2026 Obituaries",
-        source_type: "curated",
-        source_hint: "Politics",
-        published_at: "2026-08-28T10:00:00Z"
-      }
-    ];
+    // =========================================================================
+    // 4. STATE, CLASSIFIER & UTILITIES
+    // =========================================================================
+    function loadJson(key, fallback) {
+      try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch { return fallback; }
+    }
+    function saveJson(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+    }
 
-    let items = loadFromStorage();
-    let activeArticleCategory = "All";
-    let activeMemCategory = "All";
+    let newsItems = loadJson(NEWS_KEY, []);
+    let memItems = loadJson(MEM_KEY, []);
+    let gameItems = loadJson(GAMES_KEY, []);
+    let triviaItems = loadJson(TRIVIA_KEY, []);
+    let savedBank = loadJson(SAVED_KEY, []);
+
+    let currentView = "news";
+    let activeNewsTopic = "All News";
+    let activeTriviaTopic = "All";
+    let activeGameEra = "All";
+    let activeMemCat = "All";
+    let filmIndustry = "all";
+    let filmDecade = "All";
+    let musicDecade = "All";
+    let activeCountry = "All";
     let savedOnly = false;
 
-    function loadFromStorage() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        return raw ? JSON.parse(raw) : [];
-      } catch {
-        return [];
-      }
-    }
-
-    function saveToStorage() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(items.slice(0, 450)));
-      } catch {
-        // Ignore storage quota errors
-      }
-    }
-
-    function getTodayDateStr() {
-      const d = new Date();
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-    }
-
     const KEYWORD_WEIGHTS = {
-      Bengal: {
-        "west bengal": 5.0, "kolkata": 4.5, "calcutta": 4.5, "bengal": 4.0, "bengali": 4.0,
-        "sundarbans": 4.0, "darjeeling": 3.5, "rabindranath tagore": 4.5, "tagore": 3.5,
-        "rabindra sangeet": 5.0, "satyajit ray": 4.0, "durga puja": 4.0, "shantiniketan": 4.0,
-        "santiniketan": 4.0, "hooghly": 3.5, "howrah": 3.5, "murshidabad": 4.0, "plassey": 4.0,
-        "siliguri": 3.5, "bankim chandra": 3.5, "vivekananda": 3.0, "subhas chandra bose": 3.0,
-        "netaji": 3.0, "vidyasagar": 3.5, "ram mohan roy": 3.5, "baul": 3.5, "bangladesh": 2.5,
-        "dhaka": 2.5, "kalighat": 3.5, "victoria memorial": 3.5, "bishnupur": 3.5,
-        "chowringee": 4.0, "tamluk": 4.0, "mohun bagan": 4.5, "east bengal": 4.5
-      },
-      India: {
-        "india": 3.5, "indian": 3.0, "bharat": 3.5, "new delhi": 3.5, "delhi": 2.5,
-        "mumbai": 3.0, "chennai": 3.0, "bengaluru": 3.0, "hyderabad": 3.0, "kerala": 3.0,
-        "tamil nadu": 3.0, "maharashtra": 3.0, "gujarat": 3.0, "rajasthan": 3.0, "punjab": 2.5,
-        "assam": 3.0, "odisha": 3.0, "kashmir": 3.0, "ladakh": 3.0, "isro": 3.5, "rbi": 3.0,
-        "padma shri": 4.0, "padma bhushan": 4.0, "padma vibhushan": 4.0, "ganga": 3.0,
-        "himalayas": 2.5, "varanasi": 3.0, "jaipur": 3.0, "ajanta": 3.5, "chola": 3.5,
-        "maurya": 3.5, "mughal": 3.0, "maratha": 3.5, "bcci": 3.5, "dhyan chand": 4.0
-      },
-      Politics: {
-        "politics": 4.0, "political": 3.5, "election": 4.0, "elections": 4.0, "parliament": 4.0,
-        "lok sabha": 4.5, "rajya sabha": 4.5, "constitution": 4.0, "constitutional": 3.5,
-        "supreme court": 3.5, "high court": 3.5, "prime minister": 3.5, "president": 2.5,
-        "minister": 3.0, "governor": 3.0, "legislation": 3.5, "diplomacy": 3.5,
-        "geopolitics": 4.0, "king": 2.5, "reigned": 3.0, "politician": 4.0, "senate": 3.5,
-        "congress": 3.0, "united nations": 3.0, "civil rights": 3.0, "judiciary": 3.5
-      },
-      Music: {
-        "music": 4.5, "musical": 3.5, "musician": 4.0, "song": 3.0, "songs": 3.0, "album": 3.5,
-        "symphony": 4.5, "orchestra": 4.0, "opera": 4.0, "jazz": 4.0, "classical music": 5.0,
-        "hindustani": 4.0, "carnatic": 4.5, "raga": 4.5, "sitar": 4.5, "tabla": 4.5,
-        "sarod": 4.5, "saxophone": 4.5, "composer": 4.0, "grammy": 4.0, "concert": 3.5,
-        "vocalist": 4.0, "singer": 4.0, "playback singer": 5.0, "pandavani": 4.5,
-        "country music": 4.5, "soundtrack": 3.0, "lata mangeshkar": 4.0
-      },
-      Geography: {
-        "geography": 4.5, "river": 3.0, "tributary": 4.0, "delta": 3.5, "mountain": 3.5,
-        "mountaineer": 4.0, "mountains": 3.5, "volcano": 4.0, "glacier": 4.0, "island": 3.0,
-        "islands": 3.0, "archipelago": 4.5, "peninsula": 4.0, "strait": 4.0, "plateau": 4.0,
-        "desert": 3.5, "canyon": 3.5, "tectonic": 4.0, "geodesy": 4.5, "biosphere": 3.5,
-        "national park": 3.0, "unesco": 3.0, "coastline": 3.5, "ocean": 2.5, "wetland": 3.5,
-        "western ghats": 4.0, "rift valley": 4.0
-      },
-      History: {
-        "history": 4.0, "historical": 3.5, "historian": 3.5, "ancient": 3.5, "medieval": 4.0,
-        "archaeology": 4.5, "excavation": 4.0, "dynasty": 4.0, "empire": 3.5, "colonial": 3.5,
-        "independence": 3.0, "revolution": 3.5, "treaty": 3.0, "battle": 3.5, "century": 2.5,
-        "artifact": 4.0, "manuscript": 4.0, "bronze age": 4.5, "indus valley": 4.5,
-        "renaissance": 4.0, "monument": 3.0, "archive": 3.5, "literature": 3.0, "civilisation": 3.5
-      },
-      Sport: {
-        "sport": 4.5, "sports": 4.5, "cricket": 4.5, "cricketer": 4.5, "test match": 4.5,
-        "ipl": 4.5, "bcci": 4.5, "icc": 4.0, "football": 4.5, "footballer": 4.5,
-        "fifa": 4.5, "olympic": 4.5, "olympics": 4.5, "olympian": 4.5, "asian games": 4.5,
-        "commonwealth games": 4.5, "chess": 4.5, "grandmaster": 4.5, "badminton": 4.5,
-        "hockey": 4.0, "tennis": 4.5, "wimbledon": 4.5, "grand slam": 4.5, "shooting": 4.0,
-        "shooter": 4.0, "billiards": 4.5, "snooker": 4.5, "athletics": 4.0, "athlete": 4.0,
-        "gold medal": 4.0, "medallist": 4.0, "world cup": 4.0, "durand cup": 4.5,
-        "mohun bagan": 4.5, "east bengal": 4.5, "coach": 3.0, "stadium": 3.5, "tournament": 3.5
-      }
+      Bengal: { "west bengal": 5, "kolkata": 4.5, "calcutta": 4.5, "bengal": 4, "bengali": 4, "sundarbans": 4, "darjeeling": 3.5, "tagore": 3.5, "satyajit ray": 4, "durga puja": 4, "mohun bagan": 4.5, "east bengal": 4.5 },
+      India: { "india": 3.5, "indian": 3, "bharat": 3.5, "new delhi": 3.5, "mumbai": 3, "chennai": 3, "isro": 3.5, "rbi": 3, "bcci": 3.5 },
+      Politics: { "politics": 4, "election": 4, "parliament": 4, "lok sabha": 4.5, "rajya sabha": 4.5, "constitution": 4, "supreme court": 3.5, "prime minister": 3.5, "minister": 3, "diplomacy": 3.5, "geopolitics": 4 },
+      Music: { "music": 4.5, "musician": 4, "song": 3, "album": 3.5, "symphony": 4.5, "jazz": 4, "carnatic": 4.5, "hindustani": 4, "raga": 4.5, "sitar": 4.5, "grammy": 4, "singer": 4 },
+      Geography: { "geography": 4.5, "river": 3, "delta": 3.5, "mountain": 3.5, "volcano": 4, "glacier": 4, "island": 3, "archipelago": 4.5, "unesco": 3, "national park": 3 },
+      History: { "history": 4, "ancient": 3.5, "medieval": 4, "archaeology": 4.5, "excavation": 4, "dynasty": 4, "empire": 3.5, "treaty": 3, "battle": 3.5, "century": 2.5 },
+      Sport: { "sport": 4.5, "sports": 4.5, "cricket": 4.5, "cricketer": 4.5, "test match": 4.5, "ipl": 4.5, "bcci": 4.5, "football": 4.5, "fifa": 4.5, "olympic": 4.5, "olympics": 4.5, "asian games": 4.5, "chess": 4.5, "shooting": 4, "billiards": 4.5, "world cup": 4 }
     };
 
     const COMPILED_RULES = {};
     for (const [cat, dict] of Object.entries(KEYWORD_WEIGHTS)) {
-      COMPILED_RULES[cat] = Object.entries(dict).map(([kw, weight]) => {
-        const escaped = kw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-        return { regex: new RegExp(`\\b${escaped}\\b`, "gi"), weight };
-      });
+      COMPILED_RULES[cat] = Object.entries(dict).map(([kw, weight]) => ({
+        regex: new RegExp(`\\b${kw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "gi"), weight
+      }));
     }
 
-    function classifyItem(title, summary, sourceHint = "") {
-      const scores = { India: 0, Bengal: 0, Politics: 0, Music: 0, Geography: 0, History: 0, Sport: 0 };
-
+    function classify(title, summary, hint = "") {
+      const scores = { Bengal: 0, Geography: 0, History: 0, India: 0, Music: 0, Politics: 0, Sport: 0 };
       for (const [cat, rules] of Object.entries(COMPILED_RULES)) {
         for (const { regex, weight } of rules) {
-          const titleHits = (title.match(regex) || []).length;
-          const bodyHits = (summary.match(regex) || []).length;
-          if (titleHits) scores[cat] += titleHits * weight * 2.5;
-          if (bodyHits) scores[cat] += Math.min(bodyHits, 3) * weight;
+          scores[cat] += (title.match(regex) || []).length * weight * 2.5 + Math.min((summary.match(regex) || []).length, 3) * weight;
         }
       }
-
-      if (sourceHint && Object.prototype.hasOwnProperty.call(scores, sourceHint)) {
-        scores[sourceHint] += 2.5;
-      }
-
-      const ranked = Object.entries(scores)
-        .filter(([, sc]) => sc >= 2.5)
-        .sort((a, b) => b[1] - a[1]);
-
-      if (!ranked.length) return { primary: "General", categories: ["General"] };
-
-      const primary = ranked[0][0];
-      const topScore = ranked[0][1];
-      const categories = ranked
-        .filter(([, sc]) => sc >= Math.max(2.5, topScore * 0.3))
-        .map(([cat]) => cat);
-
-      return { primary, categories };
-    }
-
-    const PROPER_NOUN_RE = /\b([A-Z][a-z]+(?:\s+(?:of|the|in|and|[A-Z][a-z]+)){1,3})\b/g;
-    const YEAR_RE = /\b(1[0-9]{3}|20[0-2][0-9])\b/g;
-    const STOP_STARTS = new Set([
-      "The", "This", "That", "These", "Those", "In", "On", "At",
-      "For", "With", "From", "By", "As", "Read", "Click", "According", "However"
-    ]);
-
-    function generateClues(title, summary, maxCards = 3) {
-      const clean = (summary || "").replace(/\s+/g, " ").trim();
-      if (clean.length < 40) return [];
-      const sentences = clean.split(/(?<=[.!?])\s+/);
-      const cards = [];
-      const used = new Set();
-
-      for (const sent of sentences) {
-        if (sent.length < 45 || sent.length > 290) continue;
-
-        let chosen = null;
-        const nouns = sent.match(PROPER_NOUN_RE) || [];
-        for (const ent of nouns) {
-          const firstWord = ent.split(" ")[0];
-          if (STOP_STARTS.has(firstWord)) continue;
-          if (title.toLowerCase().includes(ent.toLowerCase())) continue;
-          if (!used.has(ent.toLowerCase())) {
-            chosen = ent;
-            break;
-          }
-        }
-
-        if (!chosen) {
-          const years = sent.match(YEAR_RE) || [];
-          for (const yr of years) {
-            if (!used.has(yr)) {
-              chosen = yr;
-              break;
-            }
-          }
-        }
-
-        if (chosen) {
-          used.add(chosen.toLowerCase());
-          cards.push({ prompt: sent.replace(chosen, "________"), answer: chosen });
-        }
-        if (cards.length >= maxCards) break;
-      }
-
-      if (!cards.length && sentences.length) {
-        cards.push({
-          prompt: `Identify who/what this describes: ${sentences[0]}`,
-          answer: title
-        });
-      }
-      return cards;
+      if (hint && scores[hint] !== undefined) scores[hint] += 2.5;
+      const ranked = Object.entries(scores).filter(([, s]) => s >= 2.5).sort((a, b) => b[1] - a[1]);
+      if (!ranked.length) return ["General"];
+      const top = ranked[0][1];
+      return ranked.filter(([, s]) => s >= Math.max(2.5, top * 0.3)).map(([c]) => c);
     }
 
     function stripHtml(raw) {
@@ -576,535 +605,621 @@
     function safeIsoDate(raw) {
       if (!raw) return new Date().toISOString();
       try {
-        const normalized = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(raw.trim())
-          ? raw.trim().replace(" ", "T") + "Z"
-          : raw;
-        const d = new Date(normalized);
+        const norm = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(raw.trim()) ? raw.trim().replace(" ", "T") + "Z" : raw;
+        const d = new Date(norm);
         return isNaN(d.getTime()) ? new Date().toISOString() : d.toISOString();
-      } catch {
-        return new Date().toISOString();
-      }
+      } catch { return new Date().toISOString(); }
     }
 
-    async function fetchRssFeed(source, kind = "articles") {
-      const endpoint = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(source.url)}`;
-      const res = await fetch(endpoint);
-      if (!res.ok) throw new Error("RSS fetch failed");
+    function escapeHtml(str) {
+      return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function getTodayStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    async function fetchRss(source) {
+      const res = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(source.url)}`);
+      if (!res.ok) return [];
       const data = await res.json();
       if (data.status !== "ok" || !Array.isArray(data.items)) return [];
-
-      return data.items.slice(0, 8).map(item => {
-        const title = stripHtml(item.title || "");
-        const summary = stripHtml(item.description || item.content || "").slice(0, 1200);
-        return {
-          kind,
-          title,
-          url: (item.link || "").trim(),
-          summary: summary || title,
-          source_name: source.name,
-          source_type: "rss",
-          source_hint: source.hint || "",
-          published_at: safeIsoDate(item.pubDate),
-          image_url: item.thumbnail || (item.enclosure && item.enclosure.link) || null
-        };
-      }).filter(a => a.title && a.url);
+      return data.items.slice(0, 8).map(item => ({
+        title: stripHtml(item.title || ""),
+        url: (item.link || "").trim(),
+        summary: stripHtml(item.description || item.content || "").slice(0, 900) || stripHtml(item.title || ""),
+        source_name: source.name,
+        source_hint: source.hint || "",
+        published_at: safeIsoDate(item.pubDate),
+        image_url: item.thumbnail || null
+      })).filter(a => a.title && a.url);
     }
 
-    async function fetchWikiTopic(topic, hint = "", kind = "articles") {
-      const params = new URLSearchParams({
-        action: "query",
-        origin: "*",
-        format: "json",
-        generator: "search",
-        gsrsearch: topic,
-        gsrlimit: "3",
-        prop: "extracts|info|pageimages",
-        exintro: "1",
-        explaintext: "1",
-        exsentences: "5",
-        inprop: "url",
-        pithumbsize: "500"
+    async function fetchWikiSearch(query, limit = 3) {
+      const p = new URLSearchParams({
+        action: "query", origin: "*", format: "json", generator: "search", gsrsearch: query,
+        gsrlimit: String(limit), prop: "extracts|info", exintro: "1", explaintext: "1", exsentences: "4", inprop: "url"
       });
-      const res = await fetch(`https://en.wikipedia.org/w/api.php?${params.toString()}`);
-      if (!res.ok) throw new Error("Wikipedia fetch failed");
-      const data = await res.json();
-      const pages = Object.values((data.query && data.query.pages) || {});
-      return pages
-        .map(p => ({
-          kind,
-          title: p.title || "",
-          url: p.fullurl || "",
-          summary: stripHtml(p.extract || "").slice(0, 1500),
-          source_name: "Wikipedia Deep-Dive",
-          source_type: "wikipedia",
-          source_hint: hint,
-          published_at: new Date().toISOString(),
-          image_url: (p.thumbnail && p.thumbnail.source) || null
-        }))
-        .filter(a => a.title && a.url && a.summary.length >= 60);
-    }
-
-    async function fetchWiki2026DeathsCategory() {
-      const params = new URLSearchParams({
-        action: "query",
-        origin: "*",
-        format: "json",
-        generator: "categorymembers",
-        gcmtitle: "Category:2026_deaths",
-        gcmnamespace: "0",
-        gcmlimit: "20",
-        gcmsort: "timestamp",
-        gcmdir: "desc",
-        prop: "extracts|info|pageimages",
-        exintro: "1",
-        explaintext: "1",
-        exsentences: "4",
-        inprop: "url",
-        pithumbsize: "500"
-      });
-      const res = await fetch(`https://en.wikipedia.org/w/api.php?${params.toString()}`);
+      const res = await fetch(`https://en.wikipedia.org/w/api.php?${p.toString()}`);
       if (!res.ok) return [];
       const data = await res.json();
-      const pages = Object.values((data.query && data.query.pages) || {});
-      return pages
-        .map(p => ({
-          kind: "memoriam",
-          title: `${p.title} († 2026)`,
-          url: p.fullurl || "",
-          summary: stripHtml(p.extract || "").slice(0, 1200),
-          source_name: "Wikipedia · 2026 Deaths",
-          source_type: "wikipedia",
-          source_hint: "",
-          published_at: new Date().toISOString(),
-          image_url: (p.thumbnail && p.thumbnail.source) || null
-        }))
-        .filter(a => a.url && a.summary.length >= 40);
+      return Object.values((data.query && data.query.pages) || {}).map(pg => ({
+        title: pg.title || "", url: pg.fullurl || "", summary: stripHtml(pg.extract || "").slice(0, 800)
+      })).filter(x => x.title && x.url && x.summary.length > 50);
     }
 
-    async function fetchWikiMonthlyDeathsPage(pageTitle = "Deaths_in_December_2026") {
-      const params = new URLSearchParams({
-        action: "parse",
-        origin: "*",
-        format: "json",
-        page: pageTitle,
-        prop: "text"
+    async function fetchWikiCategory(catTitle, limit = 12) {
+      const p = new URLSearchParams({
+        action: "query", origin: "*", format: "json", generator: "categorymembers",
+        gcmtitle: catTitle, gcmnamespace: "0", gcmlimit: String(limit), gcmsort: "timestamp", gcmdir: "desc",
+        prop: "extracts|info", exintro: "1", explaintext: "1", exsentences: "3", inprop: "url"
       });
-      const res = await fetch(`https://en.wikipedia.org/w/api.php?${params.toString()}`);
+      const res = await fetch(`https://en.wikipedia.org/w/api.php?${p.toString()}`);
       if (!res.ok) return [];
       const data = await res.json();
-      const html = data.parse && data.parse.text && data.parse.text["*"];
-      if (!html) return [];
-
-      const doc = new DOMParser().parseFromString(html, "text/html");
-      const listItems = Array.from(doc.querySelectorAll("li"));
-      const parsed = [];
-
-      for (const li of listItems) {
-        const text = (li.textContent || "").replace(/\[\d+\]/g, "").replace(/\s+/g, " ").trim();
-        if (!/^[^,]{3,60},\s*\d{2,3},/.test(text)) continue;
-        const link = li.querySelector("a[href^='/wiki/']");
-        if (!link) continue;
-        const href = link.getAttribute("href");
-        if (!href || href.includes(":")) continue;
-
-        const name = link.textContent.trim();
-        parsed.push({
-          kind: "memoriam",
-          title: `${name} († 2026)`,
-          url: `https://en.wikipedia.org${href}`,
-          summary: `${text}. (${pageTitle.replace(/_/g, " ")})`,
-          source_name: `Wikipedia · ${pageTitle.replace(/_/g, " ")}`,
-          source_type: "wikipedia",
-          source_hint: "",
-          published_at: new Date().toISOString(),
-          image_url: null
-        });
-        if (parsed.length >= 25) break;
-      }
-      return parsed;
+      return Object.values((data.query && data.query.pages) || {}).map(pg => ({
+        title: pg.title || "", url: pg.fullurl || "", summary: stripHtml(pg.extract || "").slice(0, 700)
+      })).filter(x => x.title && x.url && x.summary.length > 40);
     }
 
-    function mergeItems(newItems) {
-      const existingKeys = new Set(items.map(a => `${a.kind}::${a.url}`));
+    // =========================================================================
+    // 5. MERGE & AUTO-UPDATE FUNCTIONS
+    // =========================================================================
+    async function refreshNewsOnly(silent = false) {
+      const settled = await Promise.allSettled(RSS_SOURCES.map(fetchRss));
+      const fresh = settled.flatMap(r => r.status === "fulfilled" ? r.value : []);
+      const seen = new Set(newsItems.map(n => n.url));
       let added = 0;
-
-      for (const item of newItems) {
-        const key = `${item.kind}::${item.url}`;
-        if (existingKeys.has(key)) continue;
-        existingKeys.add(key);
-
-        const { primary, categories } = classifyItem(item.title, item.summary, item.source_hint);
-        const quiz_cards = generateClues(item.title, item.summary);
-
-        items.unshift({
-          id: "it_" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36),
-          ...item,
-          primary_category: primary,
-          categories,
-          quiz_cards,
-          is_saved: false
-        });
+      for (const n of fresh) {
+        if (seen.has(n.url)) continue;
+        seen.add(n.url);
+        newsItems.unshift({ ...n, categories: classify(n.title, n.summary, n.source_hint) });
         added++;
       }
-
-      items.sort((a, b) => new Date(b.published_at) - new Date(a.published_at));
-      saveToStorage();
+      newsItems.sort((a, b) => new Date(b.published_at) - new Date(a.published_at));
+      newsItems = newsItems.slice(0, 220);
+      saveJson(NEWS_KEY, newsItems);
+      renderNews();
+      if (!silent) showBanner(`Loaded ${added} new news articles!`);
       return added;
     }
 
-    async function refreshArticles(silent = false) {
-      const btn = document.getElementById("refreshArtBtn");
-      btn.disabled = true;
-      btn.textContent = "Fetching...";
-      try {
-        const wikiTasks = Object.entries(WIKI_SEEDS).map(([sec, pool]) => {
-          const pick = pool[Math.floor(Math.random() * pool.length)];
-          return fetchWikiTopic(pick, sec, "articles");
-        });
-        const rssTasks = RSS_SOURCES.map(src => fetchRssFeed(src, "articles"));
-        const settled = await Promise.allSettled([...wikiTasks, ...rssTasks]);
-        const collected = [];
-        for (const r of settled) {
-          if (r.status === "fulfilled" && Array.isArray(r.value)) collected.push(...r.value);
+    function seedMemoriam() {
+      const seen = new Set(memItems.map(m => m.url));
+      for (const d of VERIFIED_2026_DEATHS) {
+        if (!seen.has(d.url)) {
+          seen.add(d.url);
+          memItems.push({ ...d, categories: classify(d.title, d.summary, d.source_hint) });
         }
-        const added = mergeItems(collected);
-        if (!silent) showBanner(`Fetched ${collected.length} articles — ${added} new items added!`);
-        renderAll();
-        return added;
-      } catch {
-        if (!silent) showBanner("Some feeds couldn't be reached right now.", "error");
-        return 0;
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "↻ Fetch Articles";
       }
+      saveJson(MEM_KEY, memItems);
     }
 
     async function refreshMemoriam(silent = false) {
-      const btn = document.getElementById("refreshMemBtn");
-      btn.disabled = true;
-      btn.textContent = "Fetching 2026 Deaths...";
-      try {
-        const tasks = [
-          fetchWikiMonthlyDeathsPage("Deaths_in_December_2026"),
-          fetchWiki2026DeathsCategory(),
-          ...MEMORIAM_RSS_SOURCES.map(src => fetchRssFeed(src, "memoriam"))
-        ];
-        const settled = await Promise.allSettled(tasks);
-        const collected = [];
-        for (const r of settled) {
-          if (r.status === "fulfilled" && Array.isArray(r.value)) collected.push(...r.value);
+      const settled = await Promise.allSettled([
+        fetchWikiCategory("Category:2026_deaths", 15),
+        ...MEMORIAM_RSS.map(fetchRss)
+      ]);
+      const seen = new Set(memItems.map(m => m.url));
+      let added = 0;
+      for (const res of settled) {
+        if (res.status !== "fulfilled") continue;
+        for (const item of res.value) {
+          if (seen.has(item.url)) continue;
+          seen.add(item.url);
+          memItems.unshift({
+            title: item.title.includes("2026") ? item.title : `${item.title} († 2026)`,
+            meta_date: item.source_name ? item.source_name : "2026",
+            url: item.url, summary: item.summary,
+            source_name: item.source_name || "Wikipedia · 2026 Deaths",
+            published_at: item.published_at || new Date().toISOString(),
+            categories: classify(item.title, item.summary, item.source_hint || "")
+          });
+          added++;
         }
-        const added = mergeItems(collected);
-        if (!silent) showBanner(`Fetched ${collected.length} 2026 death records — ${added} new personalities added!`);
-        renderAll();
-        return added;
-      } catch {
-        if (!silent) showBanner("Could not reach Wikipedia/obituary feeds right now.", "error");
-        return 0;
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "↻ Fetch Latest 2026 Deaths";
       }
+      memItems = memItems.slice(0, 150);
+      saveJson(MEM_KEY, memItems);
+      renderMemoriam();
+      if (!silent) showBanner(`Added ${added} new 2026 personalities!`);
+      return added;
+    }
+
+    function seedGames() {
+      const seen = new Set(gameItems.map(g => g.title.toLowerCase()));
+      for (const g of SEED_GAMES) {
+        if (!seen.has(g.title.toLowerCase())) {
+          seen.add(g.title.toLowerCase());
+          gameItems.push(g);
+        }
+      }
+      saveJson(GAMES_KEY, gameItems);
+    }
+
+    async function refreshVideoGames(silent = false) {
+      const settled = await Promise.allSettled([
+        fetchWikiCategory("Category:2026_video_games", 12),
+        ...GAME_RSS.map(fetchRss)
+      ]);
+      const seen = new Set(gameItems.map(g => g.title.toLowerCase()));
+      let added = 0;
+      for (const res of settled) {
+        if (res.status !== "fulfilled") continue;
+        for (const item of res.value) {
+          if (seen.has(item.title.toLowerCase())) continue;
+          seen.add(item.title.toLowerCase());
+          gameItems.unshift({
+            era: "2026 Releases",
+            year: 2026,
+            title: item.title,
+            studio: item.source_name || "2026 Release",
+            trivia: item.summary,
+            url: item.url
+          });
+          added++;
+        }
+      }
+      gameItems = gameItems.slice(0, 140);
+      saveJson(GAMES_KEY, gameItems);
+      renderGames();
+      if (!silent) showBanner(`Updated Video Games: +${added} new 2026 games/news added!`);
+      return added;
+    }
+
+    async function fetchCustomGame(e) {
+      e.preventDefault();
+      const inp = document.getElementById("gameWikiInput");
+      const val = inp.value.trim();
+      if (!val) return;
+      const res = await fetchWikiSearch(`${val} video game`, 2);
+      if (!res.length) { showBanner(`No game found for "${val}".`, "error"); return; }
+      const g = res[0];
+      const yrMatch = g.summary.match(/\b(19[7-9]\d|20[0-2]\d)\b/);
+      const yr = yrMatch ? Number(yrMatch[1]) : 2026;
+      const era = yr >= 2026 ? "2026 Releases" : yr >= 2020 ? "2020s" : yr >= 2010 ? "2010s" : yr >= 2000 ? "2000s" : yr >= 1990 ? "1990s" : "1970s–80s";
+      gameItems.unshift({ era, year: yr, title: g.title, studio: "Wikipedia", trivia: g.summary, url: g.url });
+      saveJson(GAMES_KEY, gameItems);
+      inp.value = "";
+      renderGames();
+      showBanner(`Added game: ${g.title}`);
+    }
+
+    function seedTrivia() {
+      const seen = new Set(triviaItems.map(t => `${t.topic}::${t.title}`));
+      for (const t of SEED_TRIVIA) {
+        if (!seen.has(`${t.topic}::${t.title}`)) {
+          seen.add(`${t.topic}::${t.title}`);
+          triviaItems.push(t);
+        }
+      }
+      saveJson(TRIVIA_KEY, triviaItems);
+    }
+
+    async function refreshTriviaTopic(topicName, silent = false) {
+      const targetTopics = topicName === "All"
+        ? Object.keys(TRIVIA_WIKI_SEEDS).sort(() => 0.5 - Math.random()).slice(0, 3)
+        : [topicName];
+      let added = 0;
+      const seen = new Set(triviaItems.map(t => `${t.topic}::${t.title}`));
+      const results = await Promise.allSettled(
+        targetTopics.map(tp => fetchWikiSearch(TRIVIA_WIKI_SEEDS[tp] || tp, 3).then(arr => ({ tp, arr })))
+      );
+      for (const r of results) {
+        if (r.status !== "fulfilled") continue;
+        for (const item of r.value.arr) {
+          const key = `${r.value.tp}::${item.title}`;
+          if (seen.has(key)) continue;
+          seen.add(key);
+          triviaItems.unshift({ topic: r.value.tp, title: item.title, trivia: item.summary, url: item.url });
+          added++;
+        }
+      }
+      triviaItems = triviaItems.slice(0, 260);
+      saveJson(TRIVIA_KEY, triviaItems);
+      renderTrivia();
+      if (!silent) showBanner(`Fetched +${added} new trivia entries!`);
+      return added;
+    }
+
+    function refreshCurrentTriviaTopic() { refreshTriviaTopic(activeTriviaTopic, false); }
+
+    async function fetchCustomTriviaTopic(e) {
+      e.preventDefault();
+      const inp = document.getElementById("triviaWikiInput");
+      const val = inp.value.trim();
+      if (!val) return;
+      const tp = activeTriviaTopic === "All" ? "Personalities" : activeTriviaTopic;
+      const res = await fetchWikiSearch(val, 2);
+      if (!res.length) { showBanner(`No Wikipedia trivia found for "${val}".`, "error"); return; }
+      for (const item of res) {
+        triviaItems.unshift({ topic: tp, title: item.title, trivia: item.summary, url: item.url });
+      }
+      saveJson(TRIVIA_KEY, triviaItems);
+      inp.value = "";
+      renderTrivia();
+      showBanner(`Added trivia under ${tp}: ${res[0].title}`);
     }
 
     async function runDailySync(manual = false) {
       const btn = document.getElementById("refreshAllBtn");
-      const spinner = document.getElementById("refreshSpinner");
+      const sp = document.getElementById("refreshSpinner");
       const badge = document.getElementById("dailySyncBadge");
-      btn.disabled = true;
-      spinner.classList.remove("hidden");
-      badge.textContent = "Updating daily feeds...";
-
+      btn.disabled = true; sp.classList.remove("hidden");
+      badge.textContent = "Auto-updating lists...";
       try {
-        const [artAdded, memAdded] = await Promise.all([
-          refreshArticles(true),
-          refreshMemoriam(true)
+        const [n, m, g, t] = await Promise.all([
+          refreshNewsOnly(true),
+          refreshMemoriam(true),
+          refreshVideoGames(true),
+          refreshTriviaTopic("All", true)
         ]);
-        const today = getTodayDateStr();
-        try { localStorage.setItem(SYNC_DATE_KEY, today); } catch {}
+        const today = getTodayStr();
+        try { localStorage.setItem(SYNC_KEY, today); } catch {}
         badge.textContent = `✓ Auto-updated today (${today})`;
-        showBanner(
-          manual
-            ? `Updated! Added ${artAdded} new articles & ${memAdded} new 2026 personalities.`
-            : `Daily auto-update complete: ${artAdded} new articles & ${memAdded} new 2026 personalities loaded.`
-        );
+        if (manual) showBanner(`All lists updated! +${n} news, +${m} 2026 deaths, +${g} games, +${t} trivia.`);
       } finally {
-        btn.disabled = false;
-        spinner.classList.add("hidden");
+        btn.disabled = false; sp.classList.add("hidden");
       }
     }
 
-    async function fetchCustomTopicOrFeed(e) {
-      e.preventDefault();
-      const input = document.getElementById("customInput");
-      const btn = document.getElementById("customBtn");
-      const val = input.value.trim();
-      if (!val) return;
-
-      btn.disabled = true;
-      btn.textContent = "Fetching...";
-      try {
-        let fetched = [];
-        if (val.startsWith("http://") || val.startsWith("https://")) {
-          fetched = await fetchRssFeed({ name: "Custom RSS Feed", url: val, hint: "" }, "articles");
-        } else {
-          fetched = await fetchWikiTopic(val, "", "articles");
-        }
-        const added = mergeItems(fetched);
-        if (!fetched.length) {
-          showBanner("No entries found for that topic or RSS URL.", "error");
-        } else {
-          showBanner(`Found ${fetched.length} items (${added} new added & classified)!`);
-          input.value = "";
-          renderAll();
-        }
-      } catch {
-        showBanner("Could not fetch that topic or RSS feed.", "error");
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "+ Fetch";
+    // =========================================================================
+    // 6. SAVE BANK & EXPORT
+    // =========================================================================
+    function isSaved(key) { return savedBank.some(x => x.key === key); }
+    function toggleSaveItem(key, title, section, detail, url = "") {
+      const idx = savedBank.findIndex(x => x.key === key);
+      if (idx >= 0) savedBank.splice(idx, 1);
+      else savedBank.push({ key, title, section, detail, url });
+      saveJson(SAVED_KEY, savedBank);
+      updateSavedCount();
+      renderCurrentView();
+    }
+    function updateSavedCount() { document.getElementById("savedCount").textContent = savedBank.length; }
+    function toggleSavedFilter() {
+      savedOnly = !savedOnly;
+      document.getElementById("savedFilterBtn").className = savedOnly
+        ? "bg-amber-500 text-slate-950 font-bold text-xs px-2.5 py-1.5 rounded-lg"
+        : "bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs px-2.5 py-1.5 rounded-lg";
+      renderCurrentView();
+    }
+    function exportMarkdown() {
+      const lines = ["# QuizPulse — Saved Quiz Bank\n"];
+      if (!savedBank.length) lines.push("_No saved items yet._");
+      for (const x of savedBank) {
+        lines.push(`## [${x.section}] ${x.title}`);
+        lines.push(`${x.detail}`);
+        if (x.url) lines.push(`- Link: ${x.url}`);
+        lines.push("");
       }
+      const blob = new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" });
+      const u = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = u; a.download = "quizpulse-bank.md"; a.click();
+      URL.revokeObjectURL(u);
     }
 
     function showBanner(msg, type = "info") {
       const el = document.getElementById("statusBanner");
       el.className = type === "error"
-        ? "text-sm px-4 py-3 rounded-lg border bg-red-50 border-red-200 text-red-800"
-        : "text-sm px-4 py-3 rounded-lg border bg-emerald-50 border-emerald-200 text-emerald-800";
+        ? "text-sm px-4 py-2.5 rounded-lg border bg-red-50 border-red-200 text-red-800"
+        : "text-sm px-4 py-2.5 rounded-lg border bg-emerald-50 border-emerald-200 text-emerald-800";
       el.textContent = msg;
       el.classList.remove("hidden");
-      setTimeout(() => el.classList.add("hidden"), 4500);
+      setTimeout(() => el.classList.add("hidden"), 5000);
     }
 
-    function escapeHtml(str) {
-      return (str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function toggleSavedFilter() {
-      savedOnly = !savedOnly;
-      const btn = document.getElementById("savedFilterBtn");
-      btn.className = savedOnly
-        ? "bg-amber-500 text-slate-950 font-semibold text-sm px-3 py-2 rounded-lg transition"
-        : "bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sm px-3 py-2 rounded-lg transition";
-      renderAll();
-    }
-
-    function toggleSave(id) {
-      const item = items.find(a => a.id === id);
-      if (!item) return;
-      item.is_saved = !item.is_saved;
-      saveToStorage();
-      renderAll();
-    }
-
-    function clearUnsaved() {
-      items = items.filter(a => a.is_saved);
-      saveToStorage();
-      renderAll();
-      showBanner("Cleared unsaved items. Saved Quiz Bank preserved.");
-    }
-
-    function exportMarkdown() {
-      const saved = items.filter(a => a.is_saved);
-      const lines = ["# QuizPulse — Saved Quiz Bank\n"];
-      if (!saved.length) {
-        lines.push("_No saved items yet. Click '☆ Save' on any card first!_");
-      } else {
-        for (const art of saved) {
-          const groupLabel = art.kind === "memoriam" ? "Died in 2026" : art.primary_category;
-          lines.push(`## [${groupLabel}] ${art.title}`);
-          lines.push(`- **Tags:** ${art.categories.join(", ")}`);
-          lines.push(`- **Source:** ${art.source_name} (${art.url})`);
-          lines.push(`- **Summary:** ${art.summary}\n`);
-          if (art.quiz_cards && art.quiz_cards.length) {
-            lines.push("**Quiz Clues:**");
-            art.quiz_cards.forEach((c, i) => {
-              lines.push(`${i + 1}. **Q:** ${c.prompt}  \n   **A:** \`${c.answer}\``);
-            });
-          }
-          lines.push("\n---\n");
-        }
+    // =========================================================================
+    // 7. VIEW RENDERERS
+    // =========================================================================
+    function switchMainView(v) {
+      currentView = v;
+      for (const id of ["news", "trivia", "games", "memoriam", "films", "music", "lit"]) {
+        document.getElementById(`view-${id}`).classList.toggle("hidden", id !== v);
+        document.getElementById(`nav-${id}`).className = id === v
+          ? "px-2.5 py-1.5 rounded-lg text-xs font-semibold transition bg-amber-500 text-slate-950"
+          : "px-2.5 py-1.5 rounded-lg text-xs font-semibold transition text-slate-200 hover:text-white";
       }
-      const blob = new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "quizpulse-bank.md";
-      a.click();
-      URL.revokeObjectURL(url);
+      renderCurrentView();
     }
 
-    function buildCardHtml(art, compact = false) {
-      const tagsHtml = art.categories.map(tag => {
-        const color = BADGE_COLORS[tag] || BADGE_COLORS.General;
-        return `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-md border ${color}">${escapeHtml(tag)}</span>`;
+    function renderCurrentView() {
+      if (currentView === "news") renderNews();
+      if (currentView === "trivia") renderTrivia();
+      if (currentView === "games") renderGames();
+      if (currentView === "memoriam") renderMemoriam();
+      if (currentView === "films") renderFilms();
+      if (currentView === "music") renderMusic();
+      if (currentView === "lit") renderLitSection();
+    }
+
+    function renderNews() {
+      const counts = { Bengal: 0, Geography: 0, History: 0, India: 0, Music: 0, Politics: 0, Sport: 0 };
+      for (const n of newsItems) for (const c of n.categories) if (counts[c] !== undefined) counts[c]++;
+
+      // Vertical alphabetical left sidebar
+      document.getElementById("newsLeftSidebar").innerHTML = NEWS_TOPICS.map(t => {
+        const cnt = t === "All News" ? newsItems.length : (counts[t] || 0);
+        const cls = activeNewsTopic === t
+          ? "bg-slate-900 text-white font-semibold"
+          : "bg-slate-50 hover:bg-slate-100 text-slate-700";
+        return `
+          <button onclick="activeNewsTopic='${t}';renderNews()"
+            class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm border border-slate-200 transition ${cls}">
+            <span>${t}</span>
+            <span class="text-xs opacity-75">${cnt}</span>
+          </button>`;
       }).join("");
 
-      const cluesHtml = (art.quiz_cards || []).map((card, i) => `
-        <div class="bg-slate-50 border border-slate-200 rounded-lg p-2 text-xs space-y-1">
-          <p class="text-slate-700 leading-relaxed">
-            <span class="font-semibold text-slate-900">Q${i + 1}:</span> ${escapeHtml(card.prompt)}
-          </p>
-          <button onclick="this.nextElementSibling.classList.toggle('hidden')"
-            class="text-amber-700 hover:text-amber-900 font-semibold underline">
-            Reveal Answer
-          </button>
-          <p class="hidden font-bold text-emerald-700 bg-emerald-50 px-2 py-1 rounded border border-emerald-200">
-            ${escapeHtml(card.answer)}
-          </p>
-        </div>
-      `).join("");
+      const q = document.getElementById("newsSearch").value.trim().toLowerCase();
+      const filtered = newsItems.filter(n => {
+        if (savedOnly && !isSaved(`news::${n.url}`)) return false;
+        if (activeNewsTopic !== "All News" && !n.categories.includes(activeNewsTopic)) return false;
+        if (q && !`${n.title} ${n.summary} ${n.source_name}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
 
-      const saveCls = art.is_saved
-        ? "bg-amber-100 text-amber-900 border-amber-300"
-        : "bg-white hover:bg-slate-100 text-slate-700 border-slate-300";
-
-      const borderAccent = art.kind === "memoriam" ? "border-l-4 border-l-purple-700" : "";
-
-      return `
-        <article class="bg-white rounded-xl border border-slate-200 ${borderAccent} shadow-sm flex flex-col overflow-hidden">
-          ${(!compact && art.image_url) ? `<img src="${escapeHtml(art.image_url)}" alt="" class="w-full h-36 object-cover bg-slate-100" onerror="this.remove()">` : ""}
-          <div class="p-3.5 flex-1 flex flex-col gap-2.5">
-            <div class="flex flex-wrap items-center justify-between gap-1.5">
-              <div class="flex flex-wrap gap-1">${tagsHtml}</div>
-              <span class="text-[11px] font-medium text-slate-500">${escapeHtml(art.source_name)}</span>
-            </div>
-
-            ${art.meta_date ? `<div class="text-[11px] font-semibold text-purple-800 bg-purple-50 border border-purple-200 px-2 py-0.5 rounded w-fit">🕯️ ${escapeHtml(art.meta_date)}</div>` : ""}
-
-            <h3 class="font-bold text-sm md:text-base leading-snug text-slate-900">
-              <a href="${escapeHtml(art.url)}" target="_blank" rel="noopener noreferrer" class="hover:text-amber-700 transition">
-                ${escapeHtml(art.title)}
-              </a>
-            </h3>
-
-            <p class="text-xs md:text-sm text-slate-600 line-clamp-3 flex-1">${escapeHtml(art.summary)}</p>
-
-            <details class="border-t border-slate-100 pt-2">
-              <summary class="cursor-pointer text-xs font-semibold text-slate-800 hover:text-amber-700 select-none">
-                Quiz Clues (${(art.quiz_cards || []).length})
-              </summary>
-              <div class="mt-2 space-y-1.5">
-                ${cluesHtml || '<p class="text-xs text-slate-400">No clues extracted.</p>'}
+      const grid = document.getElementById("newsGrid");
+      document.getElementById("newsEmpty").classList.toggle("hidden", filtered.length > 0);
+      grid.innerHTML = filtered.slice(0, 60).map(n => {
+        const key = `news::${n.url}`;
+        const saved = isSaved(key);
+        const tags = n.categories.map(c => `<span class="text-[11px] font-semibold px-2 py-0.5 rounded border ${BADGE_COLORS[c] || BADGE_COLORS.General}">${c}</span>`).join("");
+        return `
+          <article class="bg-white rounded-xl border border-slate-200 shadow-sm flex flex-col overflow-hidden">
+            ${n.image_url ? `<img src="${escapeHtml(n.image_url)}" alt="" class="w-full h-36 object-cover bg-slate-100" onerror="this.remove()">` : ""}
+            <div class="p-3.5 flex-1 flex flex-col gap-2">
+              <div class="flex flex-wrap items-center justify-between gap-1"><div class="flex flex-wrap gap-1">${tags}</div><span class="text-[11px] text-slate-500">${escapeHtml(n.source_name)}</span></div>
+              <h3 class="font-bold text-sm md:text-base text-slate-900"><a href="${escapeHtml(n.url)}" target="_blank" rel="noopener" class="hover:text-amber-700">${escapeHtml(n.title)}</a></h3>
+              <p class="text-xs text-slate-600 line-clamp-3 flex-1">${escapeHtml(n.summary)}</p>
+              <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+                <button onclick="toggleSaveItem('${escapeHtml(key)}','${escapeHtml(n.title)}','News · ${escapeHtml(n.categories[0])}','${escapeHtml(n.summary)}','${escapeHtml(n.url)}')"
+                  class="text-xs px-2.5 py-1 rounded-lg border ${saved ? "bg-amber-100 border-amber-300 text-amber-900" : "bg-white border-slate-300 text-slate-700"}">${saved ? "★ Saved" : "☆ Save"}</button>
+                <a href="${escapeHtml(n.url)}" target="_blank" rel="noopener" class="text-xs font-semibold text-slate-700 hover:text-amber-700">Read →</a>
               </div>
-            </details>
-
-            <div class="flex items-center justify-between pt-2 border-t border-slate-100 gap-2">
-              <button onclick="toggleSave('${art.id}')"
-                class="text-xs font-medium px-2.5 py-1 rounded-lg border transition ${saveCls}">
-                ${art.is_saved ? "★ Saved" : "☆ Save"}
-              </button>
-              <a href="${escapeHtml(art.url)}" target="_blank" rel="noopener noreferrer"
-                class="text-xs font-semibold text-slate-700 hover:text-amber-700">
-                Read Full →
-              </a>
             </div>
-          </div>
-        </article>
-      `;
+          </article>`;
+      }).join("");
     }
 
-    function renderAll() {
-      const savedTotal = items.filter(a => a.is_saved).length;
-      document.getElementById("savedCount").textContent = savedTotal;
+    function renderTrivia() {
+      const counts = {};
+      for (const tp of TRIVIA_TOPICS) counts[tp] = 0;
+      for (const t of triviaItems) if (counts[t.topic] !== undefined) counts[t.topic]++;
 
-      const allArticles = items.filter(a => a.kind === "articles");
-      const artCounts = { India: 0, Bengal: 0, Politics: 0, Music: 0, Geography: 0, History: 0, Sport: 0 };
-      for (const art of allArticles) {
-        for (const tag of art.categories) {
-          if (Object.prototype.hasOwnProperty.call(artCounts, tag)) artCounts[tag]++;
-        }
-      }
-
-      document.getElementById("articleTabs").innerHTML = ARTICLE_SECTIONS.map(sec => {
-        const count = sec === "All" ? allArticles.length : (artCounts[sec] || 0);
-        const cls = activeArticleCategory === sec
-          ? "bg-slate-900 text-white border-slate-900"
-          : "bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-200";
-        return `
-          <button onclick="activeArticleCategory='${sec}';renderAll()"
-            class="px-3 py-1 rounded-full text-xs md:text-sm font-medium border transition ${cls}">
-            ${sec} <span class="opacity-75 text-xs">(${count})</span>
-          </button>
-        `;
+      document.getElementById("triviaSubHeaders").innerHTML = TRIVIA_TOPICS.map(tp => {
+        const cnt = tp === "All" ? triviaItems.length : (counts[tp] || 0);
+        const cls = activeTriviaTopic === tp ? "bg-teal-400 text-slate-950 border-teal-400 font-bold" : "bg-white/10 text-teal-100 border-white/20 hover:bg-white/20";
+        return `<button onclick="activeTriviaTopic='${tp}';renderTrivia()" class="px-2.5 py-1 rounded-full text-xs border transition ${cls}">${tp} (${cnt})</button>`;
       }).join("");
 
-      const qArt = document.getElementById("searchInput").value.trim().toLowerCase();
-      const srcType = document.getElementById("sourceTypeSelect").value;
-      const filteredArticles = allArticles.filter(art => {
-        if (savedOnly && !art.is_saved) return false;
-        if (activeArticleCategory !== "All" && !art.categories.includes(activeArticleCategory)) return false;
-        if (srcType !== "all" && art.source_type !== srcType) return false;
-        if (qArt && !`${art.title} ${art.summary} ${art.source_name}`.toLowerCase().includes(qArt)) return false;
+      const q = document.getElementById("triviaSearch").value.trim().toLowerCase();
+      const filtered = triviaItems.filter(t => {
+        if (savedOnly && !isSaved(`triv::${t.topic}::${t.title}`)) return false;
+        if (activeTriviaTopic !== "All" && t.topic !== activeTriviaTopic) return false;
+        if (q && !`${t.topic} ${t.title} ${t.trivia}`.toLowerCase().includes(q)) return false;
         return true;
       });
 
-      const artGrid = document.getElementById("articlesGrid");
-      const artEmpty = document.getElementById("articlesEmpty");
-      if (!filteredArticles.length) {
-        artGrid.innerHTML = "";
-        artEmpty.classList.remove("hidden");
-      } else {
-        artEmpty.classList.add("hidden");
-        artGrid.innerHTML = filteredArticles.slice(0, 60).map(a => buildCardHtml(a, false)).join("");
-      }
+      document.getElementById("triviaActiveTitle").textContent = activeTriviaTopic === "All" ? "All Trivia Sub-Headers (17 Topics)" : `${activeTriviaTopic} Trivia`;
+      document.getElementById("triviaCountLabel").textContent = `${filtered.length} entries`;
 
-      const allMem = items.filter(a => a.kind === "memoriam");
-      const memCounts = { India: 0, Bengal: 0, Sport: 0, Music: 0, Politics: 0, History: 0 };
-      for (const m of allMem) {
-        for (const tag of m.categories) {
-          if (Object.prototype.hasOwnProperty.call(memCounts, tag)) memCounts[tag]++;
-        }
-      }
-
-      document.getElementById("memoriamTabs").innerHTML = MEMORIAM_SECTIONS.map(sec => {
-        const count = sec === "All" ? allMem.length : (memCounts[sec] || 0);
-        const cls = activeMemCategory === sec
-          ? "bg-white text-purple-950 font-bold border-white"
-          : "bg-purple-900/60 hover:bg-purple-800/80 text-purple-100 border-purple-700/60";
+      document.getElementById("triviaGrid").innerHTML = filtered.slice(0, 90).map(t => {
+        const key = `triv::${t.topic}::${t.title}`;
+        const saved = isSaved(key);
         return `
-          <button onclick="activeMemCategory='${sec}';renderAll()"
-            class="px-2.5 py-1 rounded-full text-[11px] border transition ${cls}">
-            ${sec} (${count})
-          </button>
-        `;
+          <div class="bg-white rounded-xl border border-slate-200 border-t-4 border-t-teal-600 p-4 shadow-sm flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold px-2.5 py-0.5 rounded bg-teal-100 text-teal-900">${escapeHtml(t.topic)}</span>
+              ${t.url ? `<a href="${escapeHtml(t.url)}" target="_blank" rel="noopener" class="text-xs font-semibold text-teal-700 hover:underline">Wiki →</a>` : ""}
+            </div>
+            <h4 class="font-bold text-base text-slate-900">${escapeHtml(t.title)}</h4>
+            <p class="text-xs md:text-sm text-slate-700 flex-1 bg-slate-50 border border-slate-200 rounded-lg p-2.5">💡 ${escapeHtml(t.trivia)}</p>
+            <button onclick="toggleSaveItem('${escapeHtml(key)}','${escapeHtml(t.title)}','Trivia · ${escapeHtml(t.topic)}','${escapeHtml(t.trivia)}','${escapeHtml(t.url || "")}')"
+              class="self-start text-xs px-2.5 py-1 rounded-lg border ${saved ? "bg-amber-100 border-amber-300 text-amber-900" : "bg-white border-slate-300 text-slate-700"}">${saved ? "★ Saved" : "☆ Save"}</button>
+          </div>`;
       }).join("");
+    }
 
-      const qMem = document.getElementById("memSearchInput").value.trim().toLowerCase();
-      const filteredMem = allMem.filter(m => {
-        if (savedOnly && !m.is_saved) return false;
-        if (activeMemCategory !== "All" && !m.categories.includes(activeMemCategory)) return false;
-        if (qMem && !`${m.title} ${m.summary} ${m.meta_date || ""}`.toLowerCase().includes(qMem)) return false;
+    function renderGames() {
+      document.getElementById("gameEraTabs").innerHTML = GAME_ERAS.map(e => `
+        <button onclick="activeGameEra='${e}';renderGames()" class="px-3 py-1 rounded-full text-xs font-semibold border ${activeGameEra === e ? "bg-cyan-400 text-slate-950 border-cyan-400" : "bg-white/10 text-cyan-100 border-white/20 hover:bg-white/20"}">${e}</button>`).join("");
+
+      const q = document.getElementById("gameSearch").value.trim().toLowerCase();
+      const filtered = gameItems.filter(g => {
+        if (savedOnly && !isSaved(`game::${g.title}`)) return false;
+        if (activeGameEra !== "All" && g.era !== activeGameEra) return false;
+        if (q && !`${g.title} ${g.studio} ${g.trivia} ${g.year}`.toLowerCase().includes(q)) return false;
         return true;
       });
 
-      const memList = document.getElementById("memoriamList");
-      const memEmpty = document.getElementById("memoriamEmpty");
-      if (!filteredMem.length) {
-        memList.innerHTML = "";
-        memEmpty.classList.remove("hidden");
-      } else {
-        memEmpty.classList.add("hidden");
-        memList.innerHTML = filteredMem.slice(0, 45).map(m => buildCardHtml(m, true)).join("");
-      }
+      document.getElementById("gamesGrid").innerHTML = filtered.slice(0, 90).map(g => {
+        const key = `game::${g.title}`;
+        const saved = isSaved(key);
+        return `
+          <div class="bg-white rounded-xl border border-slate-200 border-t-4 border-t-violet-600 p-4 shadow-sm flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold px-2.5 py-0.5 rounded bg-violet-100 text-violet-900">${escapeHtml(g.era)}</span>
+              <span class="text-xs font-bold text-slate-500">${escapeHtml(g.year)}</span>
+            </div>
+            <h4 class="font-bold text-base text-slate-900">${escapeHtml(g.title)}</h4>
+            <p class="text-xs font-medium text-slate-500">${escapeHtml(g.studio)}</p>
+            <p class="text-xs md:text-sm text-slate-700 flex-1 bg-violet-50/50 border border-violet-100 rounded-lg p-2.5">🎮 ${escapeHtml(g.trivia)}</p>
+            <div class="flex items-center justify-between">
+              <button onclick="toggleSaveItem('${escapeHtml(key)}','${escapeHtml(g.title)} (${g.year})','Video Games','${escapeHtml(g.trivia)}','${escapeHtml(g.url || "")}')"
+                class="text-xs px-2.5 py-1 rounded-lg border ${saved ? "bg-amber-100 border-amber-300 text-amber-900" : "bg-white border-slate-300 text-slate-700"}">${saved ? "★ Saved" : "☆ Save"}</button>
+              <a href="${escapeHtml(g.url || "https://en.wikipedia.org/wiki/Special:Search?search=" + encodeURIComponent(g.title + " video game"))}" target="_blank" rel="noopener" class="text-xs font-semibold text-violet-700 hover:underline">Wiki / Link →</a>
+            </div>
+          </div>`;
+      }).join("");
     }
 
-    // Boot + Automatic Daily Sync
-    mergeItems(VERIFIED_2026_DEATHS.map(d => ({ ...d, kind: "memoriam" })));
-    renderAll();
+    function renderMemoriam() {
+      const counts = { Bengal: 0, History: 0, India: 0, Music: 0, Politics: 0, Sport: 0 };
+      for (const m of memItems) for (const c of m.categories) if (counts[c] !== undefined) counts[c]++;
+      document.getElementById("memoriamTabs").innerHTML = MEMORIAM_SECTIONS.map(s => `
+        <button onclick="activeMemCat='${s}';renderMemoriam()" class="px-3 py-1 rounded-full text-xs font-semibold border ${activeMemCat === s ? "bg-white text-purple-950 border-white" : "bg-white/10 text-purple-100 border-white/20"}">
+          ${s} (${s === "All" ? memItems.length : counts[s]})
+        </button>`).join("");
+
+      const q = document.getElementById("memSearchInput").value.trim().toLowerCase();
+      const filtered = memItems.filter(m => {
+        if (savedOnly && !isSaved(`mem::${m.url}`)) return false;
+        if (activeMemCat !== "All" && !m.categories.includes(activeMemCat)) return false;
+        if (q && !`${m.title} ${m.summary} ${m.meta_date || ""}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      document.getElementById("memoriamGrid").innerHTML = filtered.slice(0, 60).map(m => {
+        const key = `mem::${m.url}`;
+        const saved = isSaved(key);
+        const tags = m.categories.map(c => `<span class="text-[11px] font-semibold px-2 py-0.5 rounded border ${BADGE_COLORS[c] || BADGE_COLORS.General}">${c}</span>`).join("");
+        return `
+          <div class="bg-white rounded-xl border border-slate-200 border-l-4 border-l-purple-700 p-4 shadow-sm flex flex-col gap-2">
+            <div class="flex flex-wrap items-center justify-between gap-1"><div class="flex flex-wrap gap-1">${tags}</div><span class="text-[11px] text-slate-500">${escapeHtml(m.source_name)}</span></div>
+            ${m.meta_date ? `<div class="text-xs font-semibold text-purple-900 bg-purple-50 border border-purple-200 px-2 py-0.5 rounded w-fit">🕯️ ${escapeHtml(m.meta_date)}</div>` : ""}
+            <h4 class="font-bold text-base text-slate-900"><a href="${escapeHtml(m.url)}" target="_blank" rel="noopener" class="hover:text-purple-700">${escapeHtml(m.title)}</a></h4>
+            <p class="text-xs md:text-sm text-slate-600 flex-1">${escapeHtml(m.summary)}</p>
+            <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+              <button onclick="toggleSaveItem('${escapeHtml(key)}','${escapeHtml(m.title)}','Died in 2026','${escapeHtml(m.summary)}','${escapeHtml(m.url)}')"
+                class="text-xs px-2.5 py-1 rounded-lg border ${saved ? "bg-amber-100 border-amber-300 text-amber-900" : "bg-white border-slate-300 text-slate-700"}">${saved ? "★ Saved" : "☆ Save"}</button>
+              <a href="${escapeHtml(m.url)}" target="_blank" rel="noopener" class="text-xs font-semibold text-purple-700 hover:underline">Read Full →</a>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    function renderFilms() {
+      for (const ind of ["all", "hollywood", "bollywood"]) {
+        document.getElementById(`filmInd-${ind}`).className = filmIndustry === ind
+          ? "px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950"
+          : "px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-white border border-slate-700";
+      }
+      document.getElementById("filmDecadeTabs").innerHTML = DECADES.map(d => `
+        <button onclick="filmDecade='${d}';renderFilms()" class="px-3 py-1 rounded-full text-xs font-semibold border ${filmDecade === d ? "bg-white text-rose-950 border-white" : "bg-white/10 text-rose-100 border-white/20"}">${d}</button>`).join("");
+
+      const catalog = Array.isArray(window.FILMS_CATALOG) ? window.FILMS_CATALOG : [];
+      const notice = document.getElementById("filmDataNotice");
+      if (!catalog.length) {
+        notice.classList.remove("hidden");
+        notice.innerHTML = `<strong>400-Movie Pack Ready:</strong> Reply <code>SEND FILMS</code> in chat to get <code>films_data.js</code> (Top 20 Hollywood &amp; Top 20 Bollywood per decade 1930s–2020s) and add it to your <code>quizpulse</code> folder!`;
+        document.getElementById("filmsGrid").innerHTML = "";
+        return;
+      }
+      notice.classList.add("hidden");
+      const q = document.getElementById("filmSearch").value.trim().toLowerCase();
+      const filtered = catalog.filter(f => (!savedOnly || isSaved(`film::${f.industry}::${f.title}`)) && (filmIndustry === "all" || f.industry === filmIndustry) && (filmDecade === "All" || f.decade === filmDecade) && (!q || `${f.title} ${f.director} ${f.trivia} ${f.year}`.toLowerCase().includes(q)));
+      document.getElementById("filmsGrid").innerHTML = filtered.slice(0, 120).map(f => {
+        const key = `film::${f.industry}::${f.title}`;
+        const saved = isSaved(key);
+        return `
+          <div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-sm flex flex-col gap-2">
+            <div class="flex items-center justify-between"><span class="text-[11px] font-bold px-2 py-0.5 rounded ${f.industry === "hollywood" ? "bg-rose-100 text-rose-800" : "bg-amber-100 text-amber-900"}">${f.industry === "hollywood" ? "Hollywood" : "Bollywood"} · ${f.decade}</span><span class="text-xs font-bold text-slate-500">${f.year}</span></div>
+            <h4 class="font-bold text-base text-slate-900">${escapeHtml(f.title)}</h4>
+            <p class="text-xs text-slate-500">Dir: ${escapeHtml(f.director)}</p>
+            <p class="text-xs text-slate-700 flex-1 bg-slate-50 border border-slate-200 rounded-lg p-2">💡 ${escapeHtml(f.trivia)}</p>
+            <button onclick="toggleSaveItem('${escapeHtml(key)}','${escapeHtml(f.title)} (${f.year})','Films · ${f.decade}','${escapeHtml(f.trivia)}')"
+              class="self-start text-xs px-2.5 py-1 rounded-lg border ${saved ? "bg-amber-100 border-amber-300 text-amber-900" : "bg-white border-slate-300 text-slate-700"}">${saved ? "★ Saved" : "☆ Save"}</button>
+          </div>`;
+      }).join("");
+    }
+
+    function renderMusic() {
+      document.getElementById("musicDecadeTabs").innerHTML = DECADES.map(d => `
+        <button onclick="musicDecade='${d}';renderMusic()" class="px-3 py-1 rounded-full text-xs font-semibold border ${musicDecade === d ? "bg-white text-purple-950 border-white" : "bg-white/10 text-purple-100 border-white/20"}">${d}</button>`).join("");
+      const q = document.getElementById("musicSearch").value.trim().toLowerCase();
+      const filtered = MUSIC_CATALOG.filter(m => (!savedOnly || isSaved(`music::${m.title}`)) && (musicDecade === "All" || m.decade === musicDecade) && (!q || `${m.title} ${m.region} ${m.trivia}`.toLowerCase().includes(q)));
+      document.getElementById("musicGrid").innerHTML = filtered.map(m => {
+        const key = `music::${m.title}`;
+        const saved = isSaved(key);
+        return `
+          <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex flex-col gap-2">
+            <div class="flex items-center justify-between"><span class="text-xs font-bold px-2.5 py-0.5 rounded bg-purple-100 text-purple-800">${m.decade}</span><span class="text-xs text-slate-500">${escapeHtml(m.region)}</span></div>
+            <h4 class="font-bold text-base text-slate-900">${escapeHtml(m.title)}</h4>
+            <p class="text-xs md:text-sm text-slate-700 flex-1 bg-purple-50/50 border border-purple-100 rounded-lg p-2.5">🎵 ${escapeHtml(m.trivia)}</p>
+            <button onclick="toggleSaveItem('${escapeHtml(key)}','${escapeHtml(m.title)}','Music · ${m.decade}','${escapeHtml(m.trivia)}')"
+              class="self-start text-xs px-2.5 py-1 rounded-lg border ${saved ? "bg-amber-100 border-amber-300 text-amber-900" : "bg-white border-slate-300 text-slate-700"}">${saved ? "★ Saved" : "☆ Save"}</button>
+          </div>`;
+      }).join("");
+    }
+
+    function renderLitSection() {
+      const countries = ["All", ...new Set(WRITERS_CATALOG.map(w => w.country))];
+      document.getElementById("countryTabs").innerHTML = countries.map(c => `
+        <button onclick="activeCountry='${c}';renderLitSection()" class="px-2.5 py-1 rounded-full text-xs font-semibold border ${activeCountry === c ? "bg-emerald-900 text-white border-emerald-900" : "bg-slate-100 text-slate-700 border-slate-200"}">${c}</button>`).join("");
+
+      const q = document.getElementById("litGlobalSearch").value.trim().toLowerCase();
+      const eng = document.getElementById("englishOnlyCheck").checked;
+
+      document.getElementById("writersGrid").innerHTML = WRITERS_CATALOG
+        .filter(w => (!savedOnly || isSaved(`wr::${w.author}`)) && (activeCountry === "All" || w.country === activeCountry) && (!eng || w.english) && (!q || `${w.author} ${w.country} ${w.works} ${w.trivia}`.toLowerCase().includes(q)))
+        .map(w => {
+          const key = `wr::${w.author}`; const saved = isSaved(key);
+          return `
+            <div class="bg-slate-50 rounded-xl border border-slate-200 p-3 flex flex-col gap-1.5">
+              <div class="flex items-center justify-between"><span class="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">${escapeHtml(w.country)}</span>${w.english ? `<span class="text-[10px] font-semibold text-teal-800 bg-teal-50 border border-teal-200 px-1.5 py-0.5 rounded">English</span>` : ""}</div>
+              <h4 class="font-bold text-sm text-slate-900">${escapeHtml(w.author)}</h4>
+              <p class="text-xs font-medium text-slate-600">${escapeHtml(w.works)}</p>
+              <p class="text-xs text-slate-700 flex-1">${escapeHtml(w.trivia)}</p>
+              <button onclick="toggleSaveItem('${escapeHtml(key)}','${escapeHtml(w.author)}','Literature · ${escapeHtml(w.country)}','${escapeHtml(w.works + " — " + w.trivia)}')" class="self-start text-[11px] px-2 py-0.5 rounded border ${saved ? "bg-amber-100 border-amber-300" : "bg-white border-slate-300"}">${saved ? "★ Saved" : "☆ Save"}</button>
+            </div>`;
+        }).join("");
+
+      document.getElementById("jnanpithGrid").innerHTML = JNANPITH_TRIVIA
+        .filter(j => (!savedOnly || isSaved(`jn::${j.winner}`)) && (!q || `${j.badge} ${j.winner} ${j.work} ${j.trivia}`.toLowerCase().includes(q)))
+        .map(j => {
+          const key = `jn::${j.winner}`; const saved = isSaved(key);
+          return `
+            <div class="bg-amber-50/50 rounded-xl border border-amber-200 p-3 flex flex-col gap-1.5">
+              <span class="text-[11px] font-bold text-amber-900 bg-amber-200/70 px-2 py-0.5 rounded w-fit">${escapeHtml(j.badge)}</span>
+              <h4 class="font-bold text-sm text-slate-900">${escapeHtml(j.winner)}</h4>
+              <p class="text-xs font-semibold text-amber-900">${escapeHtml(j.work)}</p>
+              <p class="text-xs text-slate-700 flex-1">${escapeHtml(j.trivia)}</p>
+              <button onclick="toggleSaveItem('${escapeHtml(key)}','Jnanpith: ${escapeHtml(j.winner)}','Jnanpith','${escapeHtml(j.work + " — " + j.trivia)}')" class="self-start text-[11px] px-2 py-0.5 rounded border ${saved ? "bg-amber-200 border-amber-400" : "bg-white border-slate-300"}">${saved ? "★ Saved" : "☆ Save"}</button>
+            </div>`;
+        }).join("");
+
+      document.getElementById("theatreGrid").innerHTML = BENGALI_THEATRE
+        .filter(t => (!savedOnly || isSaved(`th::${t.play}`)) && (!q || `${t.year} ${t.play} ${t.trivia}`.toLowerCase().includes(q)))
+        .map(t => {
+          const key = `th::${t.play}`; const saved = isSaved(key);
+          return `
+            <div class="bg-rose-50/40 rounded-xl border border-rose-200 p-3 flex flex-col gap-1.5">
+              <span class="text-[11px] font-bold text-rose-900 bg-rose-100 px-2 py-0.5 rounded w-fit">${escapeHtml(t.year)}</span>
+              <h4 class="font-bold text-sm text-slate-900">${escapeHtml(t.play)}</h4>
+              <p class="text-xs text-slate-700 flex-1">${escapeHtml(t.trivia)}</p>
+              <button onclick="toggleSaveItem('${escapeHtml(key)}','${escapeHtml(t.play)}','Bengali Theatre','${escapeHtml(t.trivia)}')" class="self-start text-[11px] px-2 py-0.5 rounded border ${saved ? "bg-amber-100 border-amber-300" : "bg-white border-slate-300"}">${saved ? "★ Saved" : "☆ Save"}</button>
+            </div>`;
+        }).join("");
+
+      document.getElementById("sahityaList").innerHTML = SAHITYA_BENGALI
+        .filter(s => (!savedOnly || isSaved(`sa::${s.year}::${s.author}`)) && (!q || `${s.year} ${s.author} ${s.book} ${s.trivia}`.toLowerCase().includes(q)))
+        .map(s => {
+          const key = `sa::${s.year}::${s.author}`; const saved = isSaved(key);
+          return `
+            <div class="bg-white rounded-xl border border-slate-200 border-l-4 border-l-amber-600 p-3 shadow-sm space-y-1">
+              <div class="flex items-center justify-between"><span class="text-[11px] font-bold bg-amber-100 text-amber-900 px-2 py-0.5 rounded">${s.year}</span><button onclick="toggleSaveItem('${escapeHtml(key)}','${escapeHtml(s.author)} (${s.year})','Sahitya Akademi Bengali','${escapeHtml(s.book + " — " + s.trivia)}')" class="text-[11px] px-2 py-0.5 rounded border ${saved ? "bg-amber-100 border-amber-300" : "bg-white border-slate-300"}">${saved ? "★" : "☆"}</button></div>
+              <h4 class="font-bold text-sm text-slate-900">${escapeHtml(s.author)}</h4>
+              <p class="text-xs font-semibold text-amber-800">${escapeHtml(s.book)}</p>
+              <p class="text-xs text-slate-600">${escapeHtml(s.trivia)}</p>
+            </div>`;
+        }).join("");
+    }
+
+    // =========================================================================
+    // 8. BOOT & DAILY AUTO-UPDATE
+    // =========================================================================
+    seedMemoriam();
+    seedGames();
+    seedTrivia();
+    updateSavedCount();
+    renderNews();
 
     (function checkDailyAutoUpdate() {
-      const today = getTodayDateStr();
-      let lastSync = "";
-      try { lastSync = localStorage.getItem(SYNC_DATE_KEY) || ""; } catch {}
+      const today = getTodayStr();
+      let last = "";
+      try { last = localStorage.getItem(SYNC_KEY) || ""; } catch {}
       const badge = document.getElementById("dailySyncBadge");
-
-      if (lastSync !== today || items.filter(a => a.kind === "articles").length === 0) {
+      if (last !== today || newsItems.length === 0) {
         runDailySync(false);
       } else {
         badge.textContent = `✓ Auto-updated today (${today})`;
