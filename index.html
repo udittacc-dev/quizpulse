@@ -1,9 +1,11 @@
+
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>QuizPulse — Daily News, Trivia, Video Games, Films, Music &amp; Literature</title>
+  <title>QuizPulse — Daily Quiz Hub, 10-Q Game, Films, Games &amp; Trivia</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-slate-100 text-slate-900 min-h-screen">
@@ -12,19 +14,19 @@
   <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md">
     <div class="max-w-[1440px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2.5">
       <div class="flex items-center gap-2.5">
-        <button onclick="switchMainView('news')" class="text-xl font-bold tracking-tight flex items-center gap-2 hover:opacity-90">
+        <button onclick="switchMainView('news')" class="text-xl font-bold tracking-tight flex items-center gap-2">
           <span>QuizPulse</span>
           <span class="text-[11px] font-medium bg-amber-500 text-slate-950 px-2 py-0.5 rounded-full">Quiz Hub</span>
         </button>
-        <span id="dailySyncBadge"
-          class="text-[11px] bg-emerald-900/70 text-emerald-200 border border-emerald-700/70 px-2.5 py-0.5 rounded-full">
+        <span id="dailySyncBadge" class="text-[11px] bg-emerald-900/70 text-emerald-200 border border-emerald-700/70 px-2.5 py-0.5 rounded-full">
           Checking daily update...
         </span>
       </div>
 
-      <!-- Main Section Headers -->
+      <!-- Main Header Tabs -->
       <nav class="flex flex-wrap items-center gap-1 bg-slate-800 p-1 rounded-xl border border-slate-700">
         <button id="nav-news" onclick="switchMainView('news')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition bg-amber-500 text-slate-950">📰 News</button>
+        <button id="nav-quiz" onclick="switchMainView('quiz')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition text-emerald-300 hover:text-white">🎯 Daily 10-Q Quiz</button>
         <button id="nav-trivia" onclick="switchMainView('trivia')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition text-slate-200 hover:text-white">💡 Trivia Hub</button>
         <button id="nav-games" onclick="switchMainView('games')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition text-slate-200 hover:text-white">🎮 Video Games</button>
         <button id="nav-memoriam" onclick="switchMainView('memoriam')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition text-slate-200 hover:text-white">🕯️ Died in 2026</button>
@@ -34,17 +36,14 @@
       </nav>
 
       <div class="flex flex-wrap items-center gap-1.5">
-        <button id="refreshAllBtn" onclick="runDailySync(true)"
-          class="bg-amber-500 hover:bg-amber-400 disabled:opacity-60 text-slate-950 font-semibold text-xs px-3 py-1.5 rounded-lg transition flex items-center gap-1">
+        <button id="refreshAllBtn" onclick="runDailySync(true)" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs px-3 py-1.5 rounded-lg flex items-center gap-1">
           <span id="refreshSpinner" class="hidden animate-spin inline-block">⟳</span>
-          <span>Auto-Update Now</span>
+          <span>Auto-Update</span>
         </button>
-        <button id="savedFilterBtn" onclick="toggleSavedFilter()"
-          class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs px-2.5 py-1.5 rounded-lg">
+        <button id="savedFilterBtn" onclick="toggleSavedFilter()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs px-2.5 py-1.5 rounded-lg">
           Saved (<span id="savedCount">0</span>)
         </button>
-        <button onclick="exportMarkdown()"
-          class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs px-2.5 py-1.5 rounded-lg">
+        <button onclick="exportMarkdown()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs px-2.5 py-1.5 rounded-lg">
           Export .MD
         </button>
       </div>
@@ -56,10 +55,9 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- VIEW 1: HOMEPAGE — ONLY UPDATED NEWS + ALPHABETICAL VERTICAL SIDEBAR  -->
+  <!-- VIEW 1: HOMEPAGE — UPDATED NEWS ONLY + VERTICAL ALPHABETICAL SIDEBAR  -->
   <!-- ===================================================================== -->
   <div id="view-news" class="max-w-[1440px] mx-auto px-4 py-5 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-    <!-- LEFT VERTICAL SIDEBAR: ALPHABETICAL TOPICS -->
     <aside class="lg:col-span-3 bg-white rounded-xl shadow-sm border border-slate-200 p-4 space-y-3 lg:sticky lg:top-20">
       <div>
         <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500">News Topics (A–Z)</h2>
@@ -68,120 +66,128 @@
       <div id="newsLeftSidebar" class="flex flex-col gap-1.5"></div>
     </aside>
 
-    <!-- RIGHT MAIN FEED: UPDATED NEWS ONLY -->
     <section class="lg:col-span-9 space-y-4">
       <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="text-xl font-bold text-slate-900">Updated News Feed</h2>
-          <p class="text-xs text-slate-500">Fresh daily headlines automatically classified across topics</p>
+          <p class="text-xs text-slate-500">Fresh daily headlines only · Auto-updates every day</p>
         </div>
         <div class="flex flex-wrap gap-2 flex-1 md:max-w-md">
           <input id="newsSearch" type="text" placeholder="Search today's news..." oninput="renderNews()"
             class="flex-1 px-3 py-1.5 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
-          <button id="refreshNewsBtn" onclick="refreshNewsOnly()"
-            class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">
+          <button onclick="refreshNewsOnly(false)" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">
             ↻ Refresh News
           </button>
         </div>
       </div>
-
       <div id="newsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
       <div id="newsEmpty" class="hidden text-center py-12 bg-white rounded-xl border border-slate-200 text-slate-500 text-sm">
-        No matching news right now. Click <strong>Refresh News</strong>.
+        No matching news yet. Click <strong>Refresh News</strong>.
       </div>
     </section>
   </div>
 
   <!-- ===================================================================== -->
-  <!-- VIEW 2: TRIVIA HUB WITH SUB-HEADERS FOR ALL 17 TOPICS                 -->
+  <!-- VIEW 2: DAILY 10-QUESTION QUIZ GAME (ANY TOPIC, 10 QUESTIONS / DAY)   -->
+  <!-- ===================================================================== -->
+  <div id="view-quiz" class="hidden max-w-4xl mx-auto px-4 py-6 space-y-5">
+    <div class="bg-gradient-to-r from-emerald-950 via-slate-900 to-teal-950 text-white rounded-2xl p-6 shadow-md space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="text-[11px] uppercase tracking-widest font-bold bg-emerald-400/20 text-emerald-200 border border-emerald-400/30 px-2.5 py-0.5 rounded-full">
+            Daily Quiz Challenge
+          </span>
+          <h2 class="text-2xl font-bold mt-1">🎯 Play 10 Questions Per Day</h2>
+          <p class="text-xs text-emerald-200/80">Pick any topic below and test yourself with 10 fresh questions every day</p>
+        </div>
+        <div class="bg-white/10 border border-white/20 rounded-xl px-4 py-2.5 text-center">
+          <div class="text-[11px] text-emerald-200">Today's Limit</div>
+          <div id="dailyQuizCounter" class="text-xl font-bold">0 / 10</div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <select id="quizTopicSelect" class="flex-1 min-w-[220px] px-3 py-2 rounded-lg text-sm text-slate-900 bg-white font-medium"></select>
+        <button id="startDailyQuizBtn" onclick="startDailyQuiz()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm px-5 py-2 rounded-lg transition">
+          Start Today's Quiz
+        </button>
+      </div>
+    </div>
+
+    <div id="quizArena" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6"></div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 3: TRIVIA HUB WITH SUB-HEADERS FOR ALL 17 TOPICS                 -->
   <!-- ===================================================================== -->
   <div id="view-trivia" class="hidden max-w-[1440px] mx-auto px-4 py-5 space-y-5">
     <div class="bg-gradient-to-r from-teal-950 via-slate-900 to-indigo-950 text-white rounded-xl p-5 shadow-md space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 class="text-2xl font-bold">💡 Trivia Hub — Topic Sub-Headers</h2>
-          <p class="text-xs text-teal-200">Animals · Authors · Bengal · Biology · Bollywood · Books · Geography · History · Hollywood · Institutions · Music · Paintings · Personalities · Politics · Renaissance · Sculptor · Theatre</p>
+          <h2 class="text-2xl font-bold">💡 Trivia Hub — 17 Topic Sub-Headers</h2>
+          <p class="text-xs text-teal-200">Click any sub-header pill to focus on that topic, or view all 17 organized under separate sub-headers below</p>
         </div>
-        <button id="refreshTriviaBtn" onclick="refreshCurrentTriviaTopic()"
-          class="bg-teal-400 hover:bg-teal-300 text-slate-950 text-xs font-bold px-3.5 py-2 rounded-lg transition">
-          ↻ Auto-Fetch More Trivia for Topic
+        <button onclick="refreshTriviaTopic(activeTriviaTopic, false)" class="bg-teal-400 hover:bg-teal-300 text-slate-950 text-xs font-bold px-3.5 py-2 rounded-lg">
+          ↻ Auto-Fetch More Trivia
         </button>
       </div>
-
-      <!-- Sub-header buttons (A-Z) -->
       <div id="triviaSubHeaders" class="flex flex-wrap gap-1.5"></div>
-
       <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5">
-        <input id="triviaSearch" type="text" placeholder="Search trivia clues & answers..." oninput="renderTrivia()"
+        <input id="triviaSearch" type="text" placeholder="Search trivia clues..." oninput="renderTrivia()"
           class="md:col-span-6 px-3 py-2 rounded-lg text-sm text-slate-900 bg-white" />
         <form onsubmit="fetchCustomTriviaTopic(event)" class="md:col-span-6 flex gap-2">
-          <input id="triviaWikiInput" type="text" required placeholder="Pull trivia on any specific subject (e.g. 'Michelangelo' or 'ISRO')..."
+          <input id="triviaWikiInput" type="text" required placeholder="Add Wikipedia trivia on any subject..."
             class="flex-1 px-3 py-2 rounded-lg text-sm text-slate-900 bg-white" />
-          <button type="submit" class="bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold px-4 py-2 rounded-lg whitespace-nowrap">
-            + Add Trivia
-          </button>
+          <button type="submit" class="bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold px-4 py-2 rounded-lg">+ Add Trivia</button>
         </form>
       </div>
     </div>
-
-    <div id="triviaSubBanner" class="flex items-center justify-between bg-white border border-slate-200 rounded-xl px-4 py-2.5">
-      <h3 id="triviaActiveTitle" class="font-bold text-base text-slate-900">All Trivia Topics</h3>
-      <span id="triviaCountLabel" class="text-xs font-semibold text-slate-500">0 items</span>
-    </div>
-    <div id="triviaGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    <!-- Grouped Sub-Headers Container -->
+    <div id="triviaGroupedContainer" class="space-y-6"></div>
   </div>
 
   <!-- ===================================================================== -->
-  <!-- VIEW 3: FAMOUS VIDEO GAMES HEADER (AUTO-UPDATING)                     -->
+  <!-- VIEW 4: FAMOUS VIDEO GAMES (PRIORITIZES GOTY & AAA TITLES FIRST)      -->
   <!-- ===================================================================== -->
   <div id="view-games" class="hidden max-w-[1440px] mx-auto px-4 py-5 space-y-5">
     <div class="bg-gradient-to-r from-violet-950 via-slate-900 to-cyan-950 text-white rounded-xl p-5 shadow-md space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <span class="text-[10px] uppercase tracking-widest font-bold bg-cyan-400/20 text-cyan-200 border border-cyan-400/30 px-2 py-0.5 rounded-full">
-            Auto-Updating Gaming Vault
+          <span class="text-[10px] uppercase tracking-widest font-bold bg-amber-400/20 text-amber-200 border border-amber-400/30 px-2 py-0.5 rounded-full">
+            🏆 GOTY &amp; AAA Prioritized · Auto-Updating
           </span>
-          <h2 class="text-2xl font-bold mt-1">🎮 Famous Video Games &amp; 2026 Releases</h2>
-          <p class="text-xs text-cyan-200/80">Arcade legends to Game of the Year winners (GTA VI 2026, Clair Obscur 2025) — auto-updates with new releases</p>
+          <h2 class="text-2xl font-bold mt-1">🎮 Famous Video Games (GOTY Winners &amp; AAA First)</h2>
+          <p class="text-xs text-cyan-200/80">All Game of the Year winners (2014–2026) &amp; flagship AAA blockbusters shown first</p>
         </div>
-        <button id="refreshGamesBtn" onclick="refreshVideoGames()"
-          class="bg-cyan-400 hover:bg-cyan-300 text-slate-950 text-xs font-bold px-3.5 py-2 rounded-lg transition">
-          ↻ Fetch New 2026 Games &amp; News
+        <button onclick="refreshVideoGames(false)" class="bg-cyan-400 hover:bg-cyan-300 text-slate-950 text-xs font-bold px-3.5 py-2 rounded-lg">
+          ↻ Fetch New 2026 Games
         </button>
       </div>
-
-      <div id="gameEraTabs" class="flex flex-wrap gap-1.5"></div>
+      <div id="gameFilterTabs" class="flex flex-wrap gap-1.5"></div>
       <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5">
-        <input id="gameSearch" type="text" placeholder="Search video games, studios, GOTY, trivia..." oninput="renderGames()"
+        <input id="gameSearch" type="text" placeholder="Search games, GOTY, studios, trivia..." oninput="renderGames()"
           class="md:col-span-6 px-3 py-2 rounded-lg text-sm text-slate-900 bg-white" />
         <form onsubmit="fetchCustomGame(event)" class="md:col-span-6 flex gap-2">
-          <input id="gameWikiInput" type="text" required placeholder="Add any game from Wikipedia (e.g. 'Red Dead Redemption 2')..."
+          <input id="gameWikiInput" type="text" required placeholder="Add any game from Wikipedia..."
             class="flex-1 px-3 py-2 rounded-lg text-sm text-slate-900 bg-white" />
-          <button type="submit" class="bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold px-4 py-2 rounded-lg whitespace-nowrap">
-            + Add Game
-          </button>
+          <button type="submit" class="bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold px-4 py-2 rounded-lg">+ Add Game</button>
         </form>
       </div>
     </div>
-
     <div id="gamesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
   </div>
 
   <!-- ===================================================================== -->
-  <!-- VIEW 4: FAMOUS PERSONALITIES WHO DIED IN 2026                         -->
+  <!-- VIEW 5: FAMOUS PERSONALITIES WHO DIED IN 2026                         -->
   <!-- ===================================================================== -->
   <div id="view-memoriam" class="hidden max-w-[1440px] mx-auto px-4 py-5 space-y-5">
     <div class="bg-gradient-to-r from-stone-900 via-purple-950 to-slate-900 text-white rounded-xl p-5 shadow-md space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <span class="text-[10px] uppercase tracking-widest font-bold bg-purple-400/20 text-purple-200 border border-purple-400/30 px-2 py-0.5 rounded-full">
-            In Memoriam · 2026
-          </span>
-          <h2 class="text-2xl font-bold mt-1">🕯️ Famous Personalities Who Died in 2026</h2>
+          <h2 class="text-2xl font-bold">🕯️ Famous Personalities Who Died in 2026</h2>
           <p class="text-xs text-purple-200/80">Auto-updates from Wikipedia 2026 Deaths &amp; Obituary News</p>
         </div>
-        <button id="refreshMemBtn" onclick="refreshMemoriam()"
-          class="bg-purple-500 hover:bg-purple-400 text-white text-xs font-bold px-3.5 py-2 rounded-lg">
+        <button onclick="refreshMemoriam(false)" class="bg-purple-500 hover:bg-purple-400 text-white text-xs font-bold px-3.5 py-2 rounded-lg">
           ↻ Fetch Latest 2026 Deaths
         </button>
       </div>
@@ -193,31 +199,31 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- VIEW 5: FILMS (HOLLYWOOD & BOLLYWOOD 1930s-2020s)                     -->
+  <!-- VIEW 6: FILMS (HOLLYWOOD & BOLLYWOOD 1930s-2020s BUILT-IN)            -->
   <!-- ===================================================================== -->
   <div id="view-films" class="hidden max-w-[1440px] mx-auto px-4 py-5 space-y-5">
     <div class="bg-gradient-to-r from-rose-950 via-slate-900 to-amber-950 text-white rounded-xl p-5 shadow-md space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 class="text-2xl font-bold">🎬 Cinema Vault: Top 20 Hollywood &amp; Bollywood (1930s–2020s)</h2>
-          <p class="text-xs text-rose-200">Decade-wise classics, directors &amp; quiz trivia</p>
+          <h2 class="text-2xl font-bold">🎬 Cinema Vault: Hollywood &amp; Bollywood (1930s–2020s)</h2>
+          <p class="text-xs text-rose-200">Built-in classics from every decade since 1930 + Wikipedia expansion</p>
         </div>
-        <div class="flex gap-2">
+        <div class="flex flex-wrap gap-2">
           <button id="filmInd-all" onclick="filmIndustry='all';renderFilms()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950">All Films</button>
           <button id="filmInd-hollywood" onclick="filmIndustry='hollywood';renderFilms()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-white border border-slate-700">Hollywood</button>
           <button id="filmInd-bollywood" onclick="filmIndustry='bollywood';renderFilms()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-white border border-slate-700">Bollywood</button>
+          <button onclick="fetchMoreDecadeFilms()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-500 hover:bg-rose-400 text-white">↻ More from Wiki</button>
         </div>
       </div>
       <div id="filmDecadeTabs" class="flex flex-wrap gap-1.5"></div>
       <input id="filmSearch" type="text" placeholder="Search film, director, year, trivia..." oninput="renderFilms()"
         class="w-full md:w-1/2 px-3 py-2 rounded-lg text-sm text-slate-900 bg-white" />
     </div>
-    <div id="filmDataNotice" class="hidden bg-amber-50 border border-amber-300 text-amber-900 text-sm px-4 py-3 rounded-xl"></div>
     <div id="filmsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"></div>
   </div>
 
   <!-- ===================================================================== -->
-  <!-- VIEW 6: MUSIC & BANDS BY DECADE                                       -->
+  <!-- VIEW 7: MUSIC & BANDS BY DECADE                                       -->
   <!-- ===================================================================== -->
   <div id="view-music" class="hidden max-w-[1440px] mx-auto px-4 py-5 space-y-5">
     <div class="bg-gradient-to-r from-indigo-950 via-purple-950 to-slate-900 text-white rounded-xl p-5 shadow-md space-y-4">
@@ -233,7 +239,7 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- VIEW 7: LITERATURE BY COUNTRY, SAHITYA AKADEMI, JNANPITH & THEATRE    -->
+  <!-- VIEW 8: LITERATURE BY COUNTRY, SAHITYA AKADEMI, JNANPITH & THEATRE    -->
   <!-- ===================================================================== -->
   <div id="view-lit" class="hidden max-w-[1440px] mx-auto px-4 py-5 space-y-6">
     <div class="bg-gradient-to-r from-emerald-950 via-teal-950 to-slate-900 text-white rounded-xl p-5 shadow-md space-y-3">
@@ -278,31 +284,26 @@
     </div>
   </div>
 
-  <!-- Optional 400-Film Dataset -->
-  <script src="films_data.js"></script>
-
   <script>
     // =========================================================================
-    // 1. STORAGE KEYS & NAVIGATION CONFIG
+    // 1. STORAGE KEYS & CONSTANTS
     // =========================================================================
-    const NEWS_KEY = "quizpulse_news_v4";
-    const MEM_KEY = "quizpulse_mem_v4";
-    const GAMES_KEY = "quizpulse_games_v4";
-    const TRIVIA_KEY = "quizpulse_trivia_v4";
-    const SAVED_KEY = "quizpulse_saved_v4";
-    const SYNC_KEY = "quizpulse_sync_v4";
+    const NEWS_KEY = "quizpulse_news_v5";
+    const MEM_KEY = "quizpulse_mem_v5";
+    const GAMES_KEY = "quizpulse_games_v5";
+    const TRIVIA_KEY = "quizpulse_trivia_v5";
+    const FILMS_EXTRA_KEY = "quizpulse_films_v5";
+    const SAVED_KEY = "quizpulse_saved_v5";
+    const SYNC_KEY = "quizpulse_sync_v5";
+    const DAILY_QUIZ_KEY = "quizpulse_dailyquiz_v5";
 
-    // STRICT ALPHABETICAL ORDER FOR HOMEPAGE NEWS SIDEBAR
     const NEWS_TOPICS = ["All News", "Bengal", "Geography", "History", "India", "Music", "Politics", "Sport"];
-
-    // STRICT ALPHABETICAL ORDER FOR TRIVIA SUB-HEADERS (ALL 17 REQUESTED TOPICS)
     const TRIVIA_TOPICS = [
       "All", "Animals", "Authors", "Bengal", "Biology", "Bollywood", "Books",
       "Geography", "History", "Hollywood", "Institutions", "Music",
       "Paintings", "Personalities", "Politics", "Renaissance", "Sculptor", "Theatre"
     ];
-
-    const GAME_ERAS = ["All", "1970s–80s", "1990s", "2000s", "2010s", "2020s", "2026 Releases"];
+    const GAME_FILTERS = ["All", "GOTY Winners", "AAA Blockbusters", "2026 Releases", "Classics"];
     const DECADES = ["All", "1930s", "1940s", "1950s", "1960s", "1970s", "1980s", "1990s", "2000s", "2010s", "2020s"];
     const MEMORIAM_SECTIONS = ["All", "Bengal", "History", "India", "Music", "Politics", "Sport"];
 
@@ -317,135 +318,256 @@
       General: "bg-slate-100 text-slate-700 border-slate-200"
     };
 
+    // Safe click registry (prevents apostrophes in trivia text from ever breaking Save buttons)
+    window.__REG = {};
+    function regItem(obj) {
+      const id = "r" + Math.random().toString(36).slice(2, 10);
+      window.__REG[id] = obj;
+      return id;
+    }
+
     // =========================================================================
-    // 2. SEEDED CURATED DATA (GAMES, 17-TOPIC TRIVIA, 2026 DEATHS, MUSIC, LIT)
+    // 2. BUILT-IN HOLLYWOOD & BOLLYWOOD FILMS (ALL DECADES 1930s-2020s)
+    // Format: [industry("h"|"b"), decade, year, title, director, trivia]
     // =========================================================================
-    const SEED_GAMES = [
-      { era: "1970s–80s", year: 1972, title: "Pong (Atari)", studio: "Atari", trivia: "One of the earliest arcade video games; created by Allan Alcorn as a training exercise for Nolan Bushnell." },
-      { era: "1970s–80s", year: 1980, title: "Pac-Man", studio: "Namco", trivia: "Designed by Toru Iwatani inspired by a pizza with a missing slice; each of the four ghosts (Blinky, Pinky, Inky, Clyde) has a distinct AI." },
-      { era: "1970s–80s", year: 1984, title: "Tetris", studio: "Alexey Pajitnov", trivia: "Created in Moscow by Soviet engineer Alexey Pajitnov; named after Greek 'tetra' (four) and his favourite sport, tennis." },
-      { era: "1970s–80s", year: 1985, title: "Super Mario Bros.", studio: "Nintendo", trivia: "Directed by Shigeru Miyamoto; clouds and bushes in the original NES cartridge share the exact same sprite recolored." },
-      { era: "1990s", year: 1993, title: "Doom", studio: "id Software", trivia: "Pioneered 3D first-person shooters and network deathmatch; famously ported onto everything from calculators to pregnancy tests." },
-      { era: "1990s", year: 1996, title: "Pokémon Red & Blue", studio: "Game Freak", trivia: "Creator Satoshi Tajiri was inspired by childhood insect collecting; originally titled 'Pocket Monsters'." },
-      { era: "1990s", year: 1998, title: "The Legend of Zelda: Ocarina of Time", studio: "Nintendo", trivia: "Pioneered Z-targeting lock-on combat; highest-rated game on Metacritic (99/100)." },
-      { era: "1990s", year: 1998, title: "Half-Life", studio: "Valve", trivia: "Told its sci-fi story entirely through unbroken first-person perspective without cutscenes; birthed Counter-Strike as a mod." },
-      { era: "2000s", year: 2004, title: "World of Warcraft", studio: "Blizzard", trivia: "Its 2005 'Corrupted Blood' virtual plague bug was studied by real-world epidemiologists to model disease spread." },
-      { era: "2000s", year: 2004, title: "Grand Theft Auto: San Andreas", studio: "Rockstar North", trivia: "Best-selling PlayStation 2 game of all time, featuring CJ across Los Santos, San Fierro, and Las Venturas." },
-      { era: "2000s", year: 2009, title: "Minecraft", studio: "Mojang", trivia: "Created by Markus 'Notch' Persson in 6 days initially; best-selling video game in history (300M+ copies)." },
-      { era: "2010s", year: 2013, title: "The Last of Us", studio: "Naughty Dog", trivia: "Inspired by a BBC Planet Earth episode on Cordyceps fungus; later adapted into an Emmy-winning HBO series." },
-      { era: "2010s", year: 2015, title: "The Witcher 3: Wild Hunt", studio: "CD Projekt Red", trivia: "Based on Polish author Andrzej Sapkowski's books; its in-game card mini-game 'Gwent' became a standalone hit." },
-      { era: "2010s", year: 2018, title: "Red Dead Redemption 2", studio: "Rockstar Games", trivia: "Scripted with over 500,000 lines of dialogue and 300,000 animations across Arthur Morgan's story." },
-      { era: "2020s", year: 2022, title: "Elden Ring", studio: "FromSoftware", trivia: "Directed by Hidetaka Miyazaki with world-building mythology written by Game of Thrones author George R. R. Martin." },
-      { era: "2020s", year: 2023, title: "Baldur's Gate 3", studio: "Larian Studios", trivia: "First game ever to sweep Game of the Year at all five major ceremonies (TGA, BAFTA, DICE, GDC, Golden Joystick)." },
-      { era: "2020s", year: 2025, title: "Clair Obscur: Expedition 33", studio: "Sandfall Interactive", trivia: "Won a record 9 awards including Game of the Year at The Game Awards 2025." },
-      { era: "2026 Releases", year: 2026, title: "Grand Theft Auto VI", studio: "Rockstar Games", trivia: "Won 8 awards including Game of the Year at The Game Awards 2026 (Dec 10, 2026); set in Leonida / Vice City starring Jason Duval & Lucia Caminos." },
-      { era: "2026 Releases", year: 2026, title: "007 First Light & Resident Evil Requiem", studio: "IO Interactive / Capcom", trivia: "Both were 2026 Game of the Year nominees alongside Control Resonant & Phantom Blade Zero; Resident Evil won Best Adaptation at TGA 2026." }
+    const SEED_FILMS_RAW = [
+      // 1930s
+      ["h","1930s",1931,"City Lights","Charlie Chaplin","Silent romantic comedy; its closing close-up was praised by James Agee as the finest acting on film."],
+      ["h","1930s",1934,"It Happened One Night","Frank Capra","First film to sweep the 'Big Five' Oscars (Picture, Director, Actor, Actress, Screenplay)."],
+      ["h","1930s",1936,"Modern Times","Charlie Chaplin","Chaplin's last silent Tramp film; features the iconic assembly-line gear sequence."],
+      ["h","1930s",1939,"Gone with the Wind","Victor Fleming","Won 8 competitive Oscars; Hattie McDaniel became the first Black person to win an Academy Award."],
+      ["h","1930s",1939,"The Wizard of Oz","Victor Fleming","Transitioned from Kansas sepia to vibrant Technicolor using a clever stand-in doorway swap."],
+      ["b","1930s",1931,"Alam Ara","Ardeshir Irani","India's first sound ('talkie') film, featuring 'De De Khuda Ke Naam Par'—India's first recorded film song."],
+      ["b","1930s",1935,"Devdas","P. C. Barua","Landmark New Theatres Calcutta tragedy starring K. L. Saigal and Jamuna Barua."],
+      ["b","1930s",1936,"Achhut Kanya","Franz Osten","Bombay Talkies social classic starring Ashok Kumar and Devika Rani tackling caste prejudice."],
+      ["b","1930s",1937,"Duniya Na Mane","V. Shantaram","Prabhat Film Company milestone about a young bride resisting an elderly forced marriage."],
+      ["b","1930s",1939,"Pukar","Sohrab Modi","Historical drama famous for Chandramohan's portrayal of Mughal Emperor Jahangir's justice."],
+      // 1940s
+      ["h","1940s",1941,"Citizen Kane","Orson Welles","Made when Welles was 25; pioneered deep-focus cinematography and nonlinear 'Rosebud' mystery."],
+      ["h","1940s",1942,"Casablanca","Michael Curtiz","Won Best Picture; the famous line 'Play it again, Sam' is actually never spoken verbatim in the film."],
+      ["h","1940s",1946,"It's a Wonderful Life","Frank Capra","Box-office disappointment in 1946 that became a holiday classic after its copyright lapsed in 1974."],
+      ["h","1940s",1948,"The Treasure of the Sierra Madre","John Huston","John Huston directed his father Walter Huston, winning Oscars in the same night."],
+      ["h","1940s",1949,"The Third Man","Carol Reed","Shot in post-WWII Vienna with Anton Karas's iconic zither score."],
+      ["b","1940s",1943,"Kismet","Gyan Mukherjee","Starring Ashok Kumar; ran for 184 weeks at Calcutta's Roxy cinema—an unbroken wartime record."],
+      ["b","1940s",1946,"Dr. Kotnis Ki Amar Kahani","V. Shantaram","Biopic of Indian doctor Dwarkanath Kotnis, who served in China during WWII."],
+      ["b","1940s",1948,"Aag","Raj Kapoor","Raj Kapoor's directorial debut at age 23, launching R. K. Films."],
+      ["b","1940s",1949,"Mahal","Kamal Amrohi","Early Indian gothic thriller that made Lata Mangeshkar a household name with 'Aayega Aanewala'."],
+      ["b","1940s",1949,"Andaz","Mehboob Khan","First film pairing Dilip Kumar, Raj Kapoor, and Nargis together."],
+      // 1950s
+      ["h","1950s",1950,"Sunset Boulevard","Billy Wilder","Opens famously with a dead screenwriter narrating from a Beverly Hills swimming pool."],
+      ["h","1950s",1952,"Singin' in the Rain","Gene Kelly & Stanley Donen","Gene Kelly performed the title dance number while running a 103°F fever."],
+      ["h","1950s",1954,"On the Waterfront","Elia Kazan","Marlon Brando's improvised glove scene and 'I coulda been a contender' won 8 Oscars."],
+      ["h","1950s",1957,"12 Angry Men","Sidney Lumet","Almost the entire 96-minute film takes place inside a single hot jury room."],
+      ["h","1950s",1958,"Vertigo","Alfred Hitchcock","Invented the 'dolly zoom' ('Vertigo effect') to visually simulate acrophobia."],
+      ["b","1950s",1951,"Awaara","Raj Kapoor","Became a massive cultural phenomenon across India, the USSR, and China ('Awaara Hoon')."],
+      ["b","1950s",1953,"Do Bigha Zamin","Bimal Roy","Inspired by Italian Neorealism; won the Prix International at the 1954 Cannes Film Festival."],
+      ["b","1950s",1955,"Shree 420","Raj Kapoor","Iconic tramp homage; 'Mera Joota Hai Japani' became an anthem of newly independent India."],
+      ["b","1950s",1957,"Mother India","Mehboob Khan","First Indian film nominated for the Best Foreign Language Film Oscar—lost by just one vote."],
+      ["b","1950s",1957,"Pyaasa","Guru Dutt","Named by Time Magazine among the All-Time 100 Greatest Movies; Sahir Ludhianvi's poetry defined it."],
+      // 1960s
+      ["h","1960s",1960,"Psycho","Alfred Hitchcock","Used chocolate syrup for blood in the monochrome shower scene and introduced strict no-late-entry theatre rules."],
+      ["h","1960s",1962,"Lawrence of Arabia","David Lean","Won 7 Oscars; features zero speaking roles for women across its 227-minute epic."],
+      ["h","1960s",1964,"Dr. Strangelove","Stanley Kubrick","Peter Sellers played three distinct roles: Lionel Mandrake, President Muffley, and Dr. Strangelove."],
+      ["h","1960s",1966,"The Good, the Bad and the Ugly","Sergio Leone","Ennio Morricone's iconic whistling score was recorded before the editing was locked."],
+      ["h","1960s",1968,"2001: A Space Odyssey","Stanley Kubrick","Co-written with Arthur C. Clarke; featured rotating centrifuge sets and minimal dialogue."],
+      ["b","1960s",1960,"Mughal-e-Azam","K. Asif","Took 14 years to make; its 'Pyar Kiya To Darna Kya' set used Belgian glass in Sheesh Mahal."],
+      ["b","1960s",1960,"Kagaz Ke Phool / Chaudhvin Ka Chand","Guru Dutt / M. Sadiq","Chaudhvin Ka Chand featured one of the earliest colour song sequences in Hindi cinema."],
+      ["b","1960s",1963,"Bandini","Bimal Roy","Won 6 Filmfare Awards; starred Nutan in one of Hindi cinema's most acclaimed performances."],
+      ["b","1960s",1965,"Guide","Vijay Anand","Based on R. K. Narayan's novel; India's official Oscar entry featuring S. D. Burman's timeless score."],
+      ["b","1960s",1968,"Padosan","Jyoti Swaroop","Classic comedy starring Sunil Dutt, Kishore Kumar, Mehmood, and Saira Banu ('Ek Chatur Naar')."],
+      // 1970s
+      ["h","1970s",1972,"The Godfather","Francis Ford Coppola","Won Best Picture; Marlon Brando refused his Oscar, sending Sacheen Littlefeather to speak instead."],
+      ["h","1970s",1974,"Chinatown","Roman Polanski","Screenplay by Robert Towne is frequently taught as the gold standard of mystery writing."],
+      ["h","1970s",1975,"Jaws","Steven Spielberg","Broken mechanical shark forced Spielberg to shoot from the water's POV, inventing the summer blockbuster."],
+      ["h","1970s",1977,"Star Wars: A New Hope","George Lucas","Pioneered modern motion-control VFX via Industrial Light & Magic (ILM)."],
+      ["h","1970s",1979,"Apocalypse Now","Francis Ford Coppola","Filmed in the Philippines amid typhoons and Martin Sheen's heart attack; won the Palme d'Or."],
+      ["b","1970s",1971,"Anand","Hrishikesh Mukherjee","Starring Rajesh Khanna & Amitabh Bachchan ('Babumoshai'); written with Gulzar."],
+      ["b","1970s",1972,"Pakeezah","Kamal Amrohi","Took 14 years from start to release; Meena Kumari completed it shortly before passing away."],
+      ["b","1970s",1975,"Sholay","Ramesh Sippy","Ran for 5+ straight years at Mumbai's Minerva Theatre; shot among the rocky hills of Ramanagara."],
+      ["b","1970s",1975,"Deewaar","Yash Chopra","Written by Salim–Javed; gave Indian cinema 'Mere paas maa hai'."],
+      ["b","1970s",1979,"Gol Maal","Hrishikesh Mukherjee","Amol Palekar's iconic twin-moustache comedy with Utpal Dutt's unforgettable Bhavani Shankar."],
+      // 1980s
+      ["h","1980s",1980,"The Empire Strikes Back","Irvin Kershner","Secret 'I am your father' twist was kept hidden even from most of the cast on set."],
+      ["h","1980s",1981,"Raiders of the Lost Ark","Steven Spielberg","Harrison Ford improvised shooting the swordsman in Cairo because he had severe dysentery."],
+      ["h","1980s",1982,"Blade Runner","Ridley Scott","Box-office flop on release that became the defining cyberpunk sci-fi film."],
+      ["h","1980s",1985,"Back to the Future","Robert Zemeckis","The time machine was originally conceived as a refrigerator before becoming a DeLorean."],
+      ["h","1980s",1988,"Die Hard","John McTiernan","Adapted from Roderick Thorp's novel; Bruce Willis was sixth choice for John McClane."],
+      ["b","1980s",1981,"Umrao Jaan","Muzaffar Ali","Rekha won the National Film Award for playing the Lucknow courtesan-poetess."],
+      ["b","1980s",1983,"Jaane Bhi Do Yaaro","Kundan Shah","Cult political satire with a legendary Mahabharat stage-crash climax; made on a shoe-string NFDC budget."],
+      ["b","1980s",1983,"Ardh Satya","Govind Nihalani","Om Puri won the National Award; written by Vijay Tendulkar."],
+      ["b","1980s",1987,"Mr. India","Shekhar Kapur","Amrish Puri's 'Mogambo khush hua' became an evergreen pop-culture catchphrase."],
+      ["b","1980s",1989,"Maine Pyar Kiya","Sooraj Barjatya","Marked Salman Khan's first major lead breakthrough and Rajshri's musical resurgence."],
+      // 1990s
+      ["h","1990s",1990,"Goodfellas","Martin Scorsese","Features the famous unbroken 3-minute Steadicam tracking shot entering the Copacabana club."],
+      ["h","1990s",1991,"The Silence of the Lambs","Jonathan Demme","Third (and latest) film to sweep the Big Five Oscars; Anthony Hopkins appears for only ~16 minutes."],
+      ["h","1990s",1993,"Schindler's List","Steven Spielberg","Shot almost entirely in black and white except for the girl in the red coat."],
+      ["h","1990s",1994,"The Shawshank Redemption","Frank Darabont","Adapted from a Stephen King novella; flopped in theatres before becoming IMDb's #1 rated film."],
+      ["h","1990s",1999,"The Matrix","The Wachowskis","Introduced 'Bullet Time' 360-degree camera-array slow motion."],
+      ["b","1990s",1992,"Jo Jeeta Wohi Sikandar","Mansoor Khan","Inspired by Breaking Away (1979); gave Indian cinema 'Pehla Nasha' shot in slow motion."],
+      ["b","1990s",1994,"Andaz Apna Apna","Rajkumar Santoshi","Underperformed in 1994 before becoming India's most quoted comedy ('Crime Master Gogo')."],
+      ["b","1990s",1995,"Dilwale Dulhania Le Jayenge","Aditya Chopra","Ran continuously at Mumbai's Maratha Mandir theatre for nearly 30 years."],
+      ["b","1990s",1998,"Satya","Ram Gopal Varma","Co-written by Anurag Kashyap & Saurabh Shukla; introduced Manoj Bajpayee as Bhiku Mhatre."],
+      ["b","1990s",1999,"Sarfarosh","John Matthew Matthan","Starring Aamir Khan & Naseeruddin Shah; critically acclaimed thriller on cross-border arms smuggling."],
+      // 2000s
+      ["h","2000s",2001,"The Lord of the Rings: The Fellowship of the Ring","Peter Jackson","Return of the King (2003) went on to tie Ben-Hur & Titanic with a record 11 Oscars."],
+      ["h","2000s",2007,"No Country for Old Men","Coen Brothers","Features almost zero background music score; Javier Bardem won Best Supporting Actor."],
+      ["h","2000s",2007,"There Will Be Blood","Paul Thomas Anderson","Daniel Day-Lewis won his second Best Actor Oscar for playing Daniel Plainview."],
+      ["h","2000s",2008,"The Dark Knight","Christopher Nolan","Heath Ledger won a posthumous Oscar; shot partial sequences on 70mm IMAX cameras."],
+      ["h","2000s",2009,"Inglourious Basterds","Quentin Tarantino","Christoph Waltz's multilingual performance as Hans Landa swept every major acting award."],
+      ["b","2000s",2001,"Lagaan","Ashutosh Gowariker","Third Indian film nominated for Best Foreign Language Film Oscar; shot in Bhuj with sync sound."],
+      ["b","2000s",2001,"Dil Chahta Hai","Farhan Akhtar","Redefined urban Bollywood storytelling and friendship tropes."],
+      ["b","2000s",2006,"Rang De Basanti","Rakeysh Omprakash Mehra","Blended contemporary youth with the 1920s revolutionaries around Bhagat Singh."],
+      ["b","2000s",2007,"Taare Zameen Par","Aamir Khan","Brought widespread mainstream awareness to dyslexia in Indian cinema."],
+      ["b","2000s",2009,"3 Idiots","Rajkumar Hirani","Loosely adapted from Chetan Bhagat's Five Point Someone; became huge across India and East Asia."],
+      // 2010s
+      ["h","2010s",2010,"Inception","Christopher Nolan","The spinning corridor fight was built as a real giant rotating physical set without CGI."],
+      ["h","2010s",2014,"Interstellar","Christopher Nolan","Physicist Kip Thorne calculated equations for 'Gargantua', yielding real scientific papers on black holes."],
+      ["h","2010s",2015,"Mad Max: Fury Road","George Miller","Over 80% of its stunts and explosions were practical effects filmed in the Namib Desert."],
+      ["h","2010s",2017,"Get Out","Jordan Peele","Won Best Original Screenplay; Peele became the first Black writer to win that Oscar."],
+      ["h","2010s",2019,"Parasite (Global/Oscar Milestone)","Bong Joon-ho","First non-English language film in history to win the Academy Award for Best Picture."],
+      ["b","2010s",2012,"Gangs of Wasseypur (I & II)","Anurag Kashyap","5-hour two-part coal-mafia saga premiered at Cannes Directors' Fortnight."],
+      ["b","2010s",2012,"Kahaani","Sujoy Ghosh","Shot guerilla-style across Kolkata during Durga Puja with Vidya Balan."],
+      ["b","2010s",2013,"The Lunchbox","Ritesh Batra","Celebrated Mumbai's dabbawala network; won the Grand Rail d'Or at Cannes Critics' Week."],
+      ["b","2010s",2015,"Masaan","Neeraj Ghaywan","Won two awards in Un Certain Regard at Cannes; launched Vicky Kaushal."],
+      ["b","2010s",2016,"Dangal","Nitesh Tiwari","Became the highest-grossing Indian film worldwide, boosted by massive reception in China."],
+      // 2020s
+      ["h","2020s",2022,"Everything Everywhere All at Once","Daniels","Won 7 Oscars including Best Picture and Best Actress (Michelle Yeoh — first Asian winner in category)."],
+      ["h","2020s",2023,"Oppenheimer","Christopher Nolan","Shot on 65mm IMAX including custom-made monochrome IMAX film stock; won 7 Oscars."],
+      ["h","2020s",2024,"Dune: Part Two","Denis Villeneuve","Adapted the second half of Frank Herbert's 1965 sci-fi novel in Jordan & Abu Dhabi deserts."],
+      ["h","2020s",2024,"Anora","Sean Baker","Won the Palme d'Or at Cannes and 5 Oscars including Best Picture at the 97th Academy Awards."],
+      ["h","2020s",2025,"Sinners / One Battle After Another (2025–26 Awards Era)","Ryan Coogler / Paul Thomas Anderson","Major prestige Hollywood releases highlighting the 2025–26 awards conversation."],
+      ["b","2020s",2020,"Tumbbad / Bulbbul Era (2018–2020)","Rahi Anil Barve / Anvita Dutt","Tumbbad's 2024 re-release broke Indian re-release box office records for folk horror."],
+      ["b","2020s",2021,"Sardar Udham","Shoojit Sircar","Won 5 National Film Awards including Best Hindi Film; starred Vicky Kaushal as Udham Singh."],
+      ["b","2020s",2023,"12th Fail","Vidhu Vinod Chopra","Biopic of IPS officer Manoj Kumar Sharma; became an acclaimed sleeper hit ('Restart!')."],
+      ["b","2020s",2024,"Laapataa Ladies","Kiran Rao","India's official entry for the 97th Oscars; witty social drama about two switched brides."],
+      ["b","2020s",2025,"Homebound / Dhurandhar (2025)","Neeraj Ghaywan / Aditya Dhar","Homebound premiered at Cannes 2025 (Un Certain Regard) with Martin Scorsese as executive producer."]
     ];
 
+    // =========================================================================
+    // 3. PRIORITIZED VIDEO GAMES (GOTY WINNERS & AAA FIRST)
+    // tierRank: 1 = GOTY Winner, 2 = AAA Blockbuster, 3 = Classic / Indie
+    // =========================================================================
+    const SEED_GAMES = [
+      // GOTY WINNERS (2026 down to 2014) — Always prioritized #1
+      { tier: "GOTY", era: "2026 Releases", year: 2026, title: "Grand Theft Auto VI", studio: "Rockstar Games", trivia: "Won 8 awards including Game of the Year at The Game Awards 2026 (Dec 10, 2026); set in Leonida/Vice City." },
+      { tier: "GOTY", era: "2020s", year: 2025, title: "Clair Obscur: Expedition 33", studio: "Sandfall Interactive", trivia: "Won a record 9 awards at TGA 2025 and swept all 5 major GOTY ceremonies (TGA, BAFTA, DICE, GDC, Golden Joystick)." },
+      { tier: "GOTY", era: "2020s", year: 2024, title: "Astro Bot", studio: "Team Asobi / Sony", trivia: "Won Game of the Year at TGA 2024; 3D platformer celebrating 30 years of PlayStation." },
+      { tier: "GOTY", era: "2020s", year: 2023, title: "Baldur's Gate 3", studio: "Larian Studios", trivia: "First game ever to sweep all five major GOTY ceremonies in a single year (2023)." },
+      { tier: "GOTY", era: "2020s", year: 2022, title: "Elden Ring", studio: "FromSoftware", trivia: "TGA 2022 GOTY; mythology co-created by Hidetaka Miyazaki and George R. R. Martin." },
+      { tier: "GOTY", era: "2020s", year: 2021, title: "It Takes Two", studio: "Hazelight Studios", trivia: "TGA 2021 GOTY; strictly two-player co-op action-adventure directed by Josef Fares." },
+      { tier: "GOTY", era: "2020s", year: 2020, title: "The Last of Us Part II", studio: "Naughty Dog / Sony", trivia: "Won 7 awards including GOTY at The Game Awards 2020." },
+      { tier: "GOTY", era: "2010s", year: 2019, title: "Sekiro: Shadows Die Twice", studio: "FromSoftware", trivia: "TGA 2019 GOTY; Sengoku-era shinobi action famed for posture-parry combat." },
+      { tier: "GOTY", era: "2010s", year: 2018, title: "God of War", studio: "Santa Monica Studio / Sony", trivia: "TGA 2018 GOTY; reimagined Kratos in Norse mythology using a single unbroken camera shot." },
+      { tier: "GOTY", era: "2010s", year: 2017, title: "The Legend of Zelda: Breath of the Wild", studio: "Nintendo", trivia: "TGA 2017 GOTY; reinvented open-world exploration on the Nintendo Switch launch." },
+      { tier: "GOTY", era: "2010s", year: 2016, title: "Overwatch", studio: "Blizzard Entertainment", trivia: "TGA 2016 GOTY; the first multiplayer-only hero shooter to win TGA Game of the Year." },
+      { tier: "GOTY", era: "2010s", year: 2015, title: "The Witcher 3: Wild Hunt", studio: "CD Projekt Red", trivia: "TGA 2015 GOTY; based on Andrzej Sapkowski's novels and popularized the Gwent card game." },
+      { tier: "GOTY", era: "2010s", year: 2014, title: "Dragon Age: Inquisition", studio: "BioWare / EA", trivia: "Inaugural Game of the Year winner at The Game Awards 2014." },
+
+      // AAA BLOCKBUSTERS & 2026 NOMINEES — Prioritized #2
+      { tier: "AAA", era: "2026 Releases", year: 2026, title: "007 First Light", studio: "IO Interactive", trivia: "2026 TGA GOTY nominee; James Bond origin stealth-action thriller by the Hitman creators." },
+      { tier: "AAA", era: "2026 Releases", year: 2026, title: "Resident Evil Requiem", studio: "Capcom", trivia: "2026 TGA GOTY nominee; Capcom remains the most-nominated publisher at TGA without a GOTY win (5)." },
+      { tier: "AAA", era: "2026 Releases", year: 2026, title: "Control Resonant & Phantom Blade Zero", studio: "Remedy / S-GAME", trivia: "Both major AAA titles nominated for Game of the Year at The Game Awards 2026." },
+      { tier: "AAA", era: "2010s", year: 2018, title: "Red Dead Redemption 2", studio: "Rockstar Games", trivia: "AAA epic with 500,000+ lines of dialogue and 300,000+ animations following Arthur Morgan." },
+      { tier: "AAA", era: "2010s", year: 2013, title: "Grand Theft Auto V", studio: "Rockstar North", trivia: "Second best-selling video game in history (200M+ copies) and most profitable entertainment product ever." },
+      { tier: "AAA", era: "2010s", year: 2013, title: "The Last of Us", studio: "Naughty Dog", trivia: "Inspired by BBC Planet Earth's Cordyceps segment; adapted into an Emmy-winning HBO series." },
+      { tier: "AAA", era: "2000s", year: 2004, title: "World of Warcraft", studio: "Blizzard Entertainment", trivia: "Its 2005 'Corrupted Blood' virtual plague bug was studied by real epidemiologists." },
+      { tier: "AAA", era: "1990s", year: 1998, title: "The Legend of Zelda: Ocarina of Time", studio: "Nintendo", trivia: "Highest-rated game on Metacritic (99/100); remade in 2026 and nominated at TGA 2026." },
+
+      // LANDMARK CLASSICS
+      { tier: "Classic", era: "2000s", year: 2009, title: "Minecraft", studio: "Mojang", trivia: "Best-selling video game of all time (300M+ copies); originally coded in 6 days by Notch." },
+      { tier: "Classic", era: "1990s", year: 1998, title: "Half-Life", studio: "Valve", trivia: "Told its sci-fi story with zero cutscenes; spawned Counter-Strike as a fan mod." },
+      { tier: "Classic", era: "1980s", year: 1984, title: "Tetris", studio: "Alexey Pajitnov", trivia: "Created in Moscow; named after Greek 'tetra' (4) + tennis, Pajitnov's favourite sport." },
+      { tier: "Classic", era: "1980s", year: 1980, title: "Pac-Man", studio: "Namco", trivia: "Toru Iwatani modeled Pac-Man on a pizza missing one slice." }
+    ];
+
+    // =========================================================================
+    // 4. 17-TOPIC TRIVIA + MUSIC + WRITERS + SAHITYA + JNANPITH + THEATRE + 2026 DEATHS
+    // =========================================================================
     const SEED_TRIVIA = [
-      // Animals
-      { topic: "Animals", title: "Octopus Three Hearts", trivia: "An octopus has 3 hearts (two pump blood to gills, one to the body), 9 brains, and blue copper-based blood (hemocyanin)." },
-      { topic: "Animals", title: "Immortal Jellyfish", trivia: "Turritopsis dohrnii can revert from an adult back to its juvenile polyp stage when stressed, earning the nickname 'immortal jellyfish'." },
-      { topic: "Animals", title: "Royal Bengal Tiger Stripes", trivia: "Just like human fingerprints, no two Bengal tigers share the exact same stripe pattern—and the stripes are pigmented on their skin underneath the fur too." },
-      // Authors
-      { topic: "Authors", title: "Mary Shelley & Frankenstein", trivia: "Mary Shelley conceived Frankenstein at age 18 in 1816 ('The Year Without a Summer') during a ghost-story contest at Lord Byron's Lake Geneva villa." },
-      { topic: "Authors", title: "Rabindranath Tagore's Pen Name", trivia: "As a teenager, Tagore published poems under the pseudonym 'Bhanusingha' (Sun Lion) in Brajabuli dialect, fooling critics into thinking they were medieval texts." },
-      { topic: "Authors", title: "George Orwell's Indian Birth", trivia: "1984 author George Orwell (born Eric Arthur Blair) was born in 1903 in Motihari, Bihar, where his father worked in the Opium Department." },
-      // Bengal
-      { topic: "Bengal", title: "Rasogolla GI Tag & Nobin Chandra Das", trivia: "Calcutta's Nobin Chandra Das created the spongy modern Rasogolla in Baghbazar in 1868; his grandson K. C. Das pioneered canned Rasogolla in 1930." },
-      { topic: "Bengal", title: "Howrah Bridge Without Nuts & Bolts", trivia: "Opened in 1943, Kolkata's Howrah Bridge (Rabindra Setu) is a cantilever bridge built using 26,500 tonnes of steel held together by rivets—zero nuts or bolts." },
-      { topic: "Bengal", title: "India's First Metro Railway", trivia: "Kolkata Metro started commercial operations on October 24, 1984 (Esplanade to Bhowanipore), making it India's first underground metro system." },
-      // Biology
-      { topic: "Biology", title: "Mitochondrial DNA", trivia: "Human mitochondrial DNA is inherited almost exclusively from the mother, allowing geneticists to trace 'Mitochondrial Eve'." },
-      { topic: "Biology", title: "CRISP-R Bacterial Immune Memory", trivia: "CRISPR gene editing originated as a natural bacterial immune defence system discovered in E. coli and yogurt bacteria against viruses." },
-      { topic: "Biology", title: "J. C. Bose's Crescograph", trivia: "Kolkata scientist Jagadish Chandra Bose invented the Crescograph in the early 1900s to measure plant growth & electrical responses to stimuli." },
-      // Bollywood
-      { topic: "Bollywood", title: "Raja Harishchandra (1913)", trivia: "Dadasaheb Phalke's Raja Harishchandra was India's first full-length feature film; male actor Anna Salunke played the female lead Taramati." },
-      { topic: "Bollywood", title: "Sholay's Gabbar & Ramgarh", trivia: "Shot in Ramanagara (Karnataka), Sholay (1975) ran continuously at Mumbai's Minerva Theatre for over 5 years; Amjad Khan got Gabbar Singh's role after Danny Denzongpa dropped out." },
-      { topic: "Bollywood", title: "Mother India (1957) & Oscars", trivia: "Mehboob Khan's Mother India became the first Indian film nominated for the Academy Award for Best Foreign Language Film, losing by just 1 vote to Fellini's Nights of Cabiria." },
-      // Books
-      { topic: "Books", title: "Gitanjali's Train & Notebook", trivia: "Tagore translated Gitanjali into English prose-poems largely while convalescing in Shilaidaha and aboard the ship to London in 1912." },
-      { topic: "Books", title: "Don Quixote (1605)", trivia: "Cervantes' Don Quixote is widely considered the first modern European novel and gave English the word 'quixotic' and phrase 'tilting at windmills'." },
-      { topic: "Books", title: "Feluda's Debut (1965)", trivia: "Satyajit Ray introduced detective Pradosh C. Mitter ('Feluda') in December 1965 in the Bengali children's magazine Sandesh with 'Feludar Goyendagiri'." },
-      // Geography
-      { topic: "Geography", title: "Majuli & Sundarbans", trivia: "Majuli in Assam is the world's largest inhabited river island (Brahmaputra), while the Sundarbans in Bengal/Bangladesh is the largest mangrove forest." },
-      { topic: "Geography", title: "Point Nemo", trivia: "Point Nemo in the South Pacific Ocean is the oceanic pole of inaccessibility—so remote that orbiting astronauts on the ISS are often closer to it than people on land." },
-      { topic: "Geography", title: "Danube's 10 Countries", trivia: "The Danube flows through or borders 10 European countries—more than any other river on Earth—and passes through 4 national capitals." },
-      // History
-      { topic: "History", title: "Battle of Plassey (1757) & Rain", trivia: "On June 23, 1757, a sudden monsoon downpour soaked Siraj ud-Daulah's gunpowder while Robert Clive's troops covered theirs with tarpaulins." },
-      { topic: "History", title: "Rosetta Stone Scripts", trivia: "Discovered in 1799, the Rosetta Stone carries the same 196 BCE decree in three scripts: Egyptian hieroglyphs, Demotic, and Ancient Greek." },
-      { topic: "History", title: "Shortest War in History", trivia: "The Anglo-Zanzibar War of August 27, 1896 lasted between 38 and 45 minutes." },
-      // Hollywood
-      { topic: "Hollywood", title: "Citizen Kane's 'Rosebud'", trivia: "Orson Welles directed, co-wrote, and starred in Citizen Kane (1941) at age 25; 'Rosebud' was the childhood sled he left behind." },
-      { topic: "Hollywood", title: "The Wizard of Oz (1939) Sepia-to-Color", trivia: "Famous transition from Kansas sepia to Technicolor Oz was achieved without special effects—Dorothy's sepia-painted stand-in stepped back while Judy Garland in full color stepped forward." },
-      { topic: "Hollywood", title: "Jaws (1975) & Mechanical Shark", trivia: "The mechanical shark 'Bruce' broke down constantly, forcing Steven Spielberg to hide it—which accidentally created far greater suspense and invented the summer blockbuster." },
-      // Institutions
-      { topic: "Institutions", title: "Asiatic Society (1784)", trivia: "Founded in Kolkata on Jan 15, 1784 by Sir William Jones; housed the origins of the Indian Museum (1814), the oldest museum in Asia-Pacific." },
-      { topic: "Institutions", title: "Indian Statistical Institute (1931)", trivia: "Founded by Prasanta Chandra Mahalanobis in Kolkata; pioneered sample surveys and built India's early electronic computers." },
-      { topic: "Institutions", title: "University of Bologna (1088)", trivia: "Continuously operating since 1088 CE in Italy, it is the oldest university in the Western world and coined the term 'alma mater'." },
-      // Music
-      { topic: "Music", title: "Satyajit Ray's Film Scores", trivia: "Starting with Teen Kanya (1961), Satyajit Ray composed the background music for his own films—after earlier working with Ravi Shankar, Vilayat Khan, and Ali Akbar Khan." },
-      { topic: "Music", title: "Voyager Golden Record", trivia: "Launched in 1977, NASA's Voyager spacecraft carries Kesarbai Kerkar's classical raga 'Jaat Kahan Ho' (chosen by Carl Sagan & Robert Brown) alongside Chuck Berry & Bach." },
-      { topic: "Music", title: "The Beatles at Abbey Road", trivia: "The Beatles named their final recorded studio album 'Abbey Road' (1969) after the London street where EMI Studios stood, leading EMI to rename the studio itself." },
-      // Paintings
-      { topic: "Paintings", title: "Mona Lisa's 1911 Theft", trivia: "Leonardo da Vinci's Mona Lisa became the world's most famous painting only after Vincenzo Peruggia stole it from the Louvre in 1911; Pablo Picasso was briefly questioned!" },
-      { topic: "Paintings", title: "Abanindranath Tagore's 'Bharat Mata'", trivia: "Painted in 1905 during the Swadeshi movement, Abanindranath Tagore's watercolour 'Bharat Mata' became an iconic symbol of the Bengal School of Art." },
-      { topic: "Paintings", title: "Van Gogh's 'The Starry Night'", trivia: "Painted in June 1889 from the barred window of Saint-Paul-de-Mausole asylum in Saint-Rémy-de-Provence; Van Gogh sold only one verified painting in his lifetime." },
-      // Personalities
-      { topic: "Personalities", title: "Marie Curie's Two Nobels", trivia: "Marie Curie remains the only person in history to win Nobel Prizes in two different sciences: Physics (1903) and Chemistry (1911)." },
-      { topic: "Personalities", title: "Satyendra Nath Bose & 'Boson'", trivia: "Dhaka/Kolkata physicist S. N. Bose sent a short 1924 paper to Albert Einstein after a journal rejected it; Einstein translated it himself, and Paul Dirac named 'bosons' after him." },
-      { topic: "Personalities", title: "Charlie Chaplin's Lookalike Contest", trivia: "Legend holds Charlie Chaplin once entered a Charlie Chaplin lookalike contest incognito in San Francisco—and didn't win first place." },
-      // Politics
-      { topic: "Politics", title: "Handwritten Constitution of India", trivia: "Prem Behari Narain Raizada hand-wrote the original English Constitution of India in italic calligraphy (432 nibs used); Nandalal Bose & Shantiniketan artists illustrated its borders." },
-      { topic: "Politics", title: "First Country with Women's Suffrage", trivia: "New Zealand became the first self-governing nation to grant all women the right to vote in parliamentary elections in 1893." },
-      { topic: "Politics", title: "Smallest Country & Zero Capitals", trivia: "Vatican City is the smallest sovereign state by area (0.49 sq km), while Nauru is the only UN member state with no official capital city." },
-      // Renaissance
-      { topic: "Renaissance", title: "Bengal Renaissance & Hindu College (1817)", trivia: "Raja Ram Mohan Roy, David Hare, and Radhakanta Deb helped establish Hindu College (now Presidency University) in Calcutta in 1817, sparking the Bengal Renaissance." },
-      { topic: "Renaissance", title: "Gutenberg's Printing Press (~1440)", trivia: "Johannes Gutenberg's movable metal type in Mainz sparked Europe's Renaissance and Scientific Revolution by slashing book costs." },
-      { topic: "Renaissance", title: "Brunelleschi's Florence Dome", trivia: "Filippo Brunelleschi engineered the massive self-supporting brick dome of Florence Cathedral (1436) using a revolutionary herringbone brickwork pattern." },
-      // Sculptor
-      { topic: "Sculptor", title: "Ramkinkar Baij's 'Santhal Family'", trivia: "Created in 1938 at Shantiniketan using laterite gravel and cement, Ramkinkar Baij's 'Santhal Family' is hailed as India's first modern public sculpture." },
-      { topic: "Sculptor", title: "Michelangelo's 'David' & 'Pietà'", trivia: "Michelangelo carved 'David' from a flawed marble block rejected by two earlier sculptors, and 'Pietà' (age 24) is the only work he ever signed." },
-      { topic: "Sculptor", title: "Auguste Rodin's 'The Thinker'", trivia: "Originally created in 1880 as a small figure atop 'The Gates of Hell' representing poet Dante Alighieri contemplating the Inferno." },
-      // Theatre
-      { topic: "Theatre", title: "Globe Theatre Flag Colors", trivia: "In Shakespeare's London, theatres flew flags to signal the genre: White for Comedy, Black for Tragedy, and Red for History." },
-      { topic: "Theatre", title: "Binodini Dasi & Star Theatre (1883)", trivia: "Actress Noti Binodini sacrificed her savings to build Star Theatre in Kolkata; Girish Ghosh named it 'Star' instead of 'Binodini Theatre'." },
-      { topic: "Theatre", title: "Bertolt Brecht & 'Alienation Effect'", trivia: "German playwright Brecht used 'Verfremdungseffekt' (breaking the fourth wall) so audiences would think critically rather than passively cry; deeply influenced Utpal Dutt & Ajitesh Bandyopadhyay." }
+      { topic: "Animals", title: "Octopus Three Hearts", trivia: "An octopus has 3 hearts, 9 brains, and blue copper-based blood (hemocyanin)." },
+      { topic: "Animals", title: "Immortal Jellyfish", trivia: "Turritopsis dohrnii can revert from an adult back to its juvenile polyp stage when stressed." },
+      { topic: "Animals", title: "Royal Bengal Tiger Stripes", trivia: "No two Bengal tigers share the exact same stripe pattern—and the stripes appear on their skin underneath too." },
+      { topic: "Authors", title: "Mary Shelley at Age 18", trivia: "Mary Shelley conceived Frankenstein at 18 in 1816 during a ghost-story contest at Lord Byron's villa." },
+      { topic: "Authors", title: "Tagore's 'Bhanusingha' Pen Name", trivia: "Teenage Tagore fooled critics by publishing poems in Brajabuli as 'Bhanusingha' (Sun Lion)." },
+      { topic: "Authors", title: "George Orwell's Bihar Birth", trivia: "1984 author George Orwell (Eric Arthur Blair) was born in 1903 in Motihari, Bihar." },
+      { topic: "Bengal", title: "Nobin Chandra Das & Rasogolla", trivia: "Calcutta's Nobin Chandra Das created the spongy Rasogolla in Baghbazar in 1868; K. C. Das canned it in 1930." },
+      { topic: "Bengal", title: "Howrah Bridge Without Bolts", trivia: "Opened in 1943, Kolkata's Howrah Bridge (Rabindra Setu) uses 26,500 tonnes of riveted steel with zero nuts or bolts." },
+      { topic: "Bengal", title: "India's First Underground Metro", trivia: "Kolkata Metro started operations on October 24, 1984 (Esplanade–Bhowanipore), India's first metro." },
+      { topic: "Biology", title: "Mitochondrial Eve", trivia: "Human mitochondrial DNA is inherited almost exclusively from the mother, tracing maternal ancestry." },
+      { topic: "Biology", title: "CRISPR Bacterial Defence", trivia: "CRISPR gene editing originated as a natural bacterial immune system against viruses." },
+      { topic: "Biology", title: "J. C. Bose's Crescograph", trivia: "Kolkata scientist Jagadish Chandra Bose invented the Crescograph to measure plant responses to stimuli." },
+      { topic: "Bollywood", title: "Raja Harishchandra (1913)", trivia: "India's first full-length feature film; male actor Anna Salunke played the female lead Taramati." },
+      { topic: "Bollywood", title: "Sholay's 5-Year Run", trivia: "Shot in Ramanagara, Sholay (1975) ran continuously at Mumbai's Minerva Theatre for over 5 years." },
+      { topic: "Bollywood", title: "Mother India (1957) & Oscars", trivia: "First Indian film nominated for Best Foreign Language Film Oscar—lost by just 1 vote." },
+      { topic: "Books", title: "Gitanjali Written in Transit", trivia: "Tagore translated Gitanjali into English prose-poems largely in Shilaidaha and aboard the ship to London in 1912." },
+      { topic: "Books", title: "Don Quixote (1605)", trivia: "Cervantes' novel gave English the word 'quixotic' and the phrase 'tilting at windmills'." },
+      { topic: "Books", title: "Feluda's 1965 Debut", trivia: "Satyajit Ray introduced detective Pradosh C. Mitter ('Feluda') in Sandesh magazine in December 1965." },
+      { topic: "Geography", title: "Majuli & Sundarbans", trivia: "Majuli (Assam) is the world's largest inhabited river island; Sundarbans is the largest mangrove forest." },
+      { topic: "Geography", title: "Point Nemo", trivia: "Point Nemo in the South Pacific is so remote that orbiting astronauts on the ISS are often closer to it than land." },
+      { topic: "Geography", title: "Danube's 10 Countries", trivia: "The Danube flows through or borders 10 countries—more than any other river on Earth." },
+      { topic: "History", title: "Battle of Plassey (1757) Rain", trivia: "A sudden monsoon downpour soaked Siraj ud-Daulah's gunpowder while Clive's forces covered theirs with tarpaulins." },
+      { topic: "History", title: "Rosetta Stone Scripts", trivia: "Carries the same 196 BCE decree in three scripts: Egyptian hieroglyphs, Demotic, and Ancient Greek." },
+      { topic: "History", title: "38-Minute War", trivia: "The Anglo-Zanzibar War of August 27, 1896 lasted ~38–45 minutes—the shortest recorded war." },
+      { topic: "Hollywood", title: "Citizen Kane at Age 25", trivia: "Orson Welles directed, co-wrote, and starred in Citizen Kane (1941) at 25." },
+      { topic: "Hollywood", title: "Wizard of Oz Color Swap", trivia: "The sepia-to-Technicolor Oz transition used a sepia-painted stand-in stepping back so Judy Garland could step forward." },
+      { topic: "Hollywood", title: "Jaws' Broken Shark", trivia: "Mechanical shark 'Bruce' kept failing, forcing Spielberg to hide it—inventing suspenseful summer blockbusters." },
+      { topic: "Institutions", title: "Asiatic Society (1784)", trivia: "Founded in Kolkata by Sir William Jones; birthed the Indian Museum (1814), Asia-Pacific's oldest museum." },
+      { topic: "Institutions", title: "Indian Statistical Institute (1931)", trivia: "Founded by P. C. Mahalanobis in Kolkata; pioneered sample surveys and early Indian computers." },
+      { topic: "Institutions", title: "University of Bologna (1088)", trivia: "Operating since 1088 CE, it is the oldest university in the Western world and coined 'alma mater'." },
+      { topic: "Music", title: "Satyajit Ray as Composer", trivia: "From Teen Kanya (1961) onward, Satyajit Ray composed the background scores for his own films." },
+      { topic: "Music", title: "Voyager Golden Record", trivia: "NASA's 1977 Voyager probe carries Kesarbai Kerkar's classical raga 'Jaat Kahan Ho' into interstellar space." },
+      { topic: "Music", title: "Abbey Road Studio Rename", trivia: "The Beatles named their 1969 album after the street EMI Studios stood on—prompting EMI to rename the studio Abbey Road." },
+      { topic: "Paintings", title: "Mona Lisa's 1911 Theft", trivia: "Mona Lisa became globally famous only after Vincenzo Peruggia stole it from the Louvre in 1911." },
+      { topic: "Paintings", title: "Abanindranath Tagore's 'Bharat Mata'", trivia: "Painted in 1905 during the Swadeshi movement, launching the Bengal School of Art." },
+      { topic: "Paintings", title: "Van Gogh's Starry Night", trivia: "Painted in June 1889 from the asylum window in Saint-Rémy; he sold only one verified painting in life." },
+      { topic: "Personalities", title: "Marie Curie's Two Sciences", trivia: "Only person to win Nobel Prizes in two different sciences: Physics (1903) and Chemistry (1911)." },
+      { topic: "Personalities", title: "S. N. Bose & 'Bosons'", trivia: "Einstein personally translated Kolkata physicist Satyendra Nath Bose's rejected 1924 quantum paper." },
+      { topic: "Personalities", title: "Charlie Chaplin Lookalike", trivia: "Legend holds Chaplin once entered a Charlie Chaplin lookalike contest incognito and failed to win." },
+      { topic: "Politics", title: "Handwritten Indian Constitution", trivia: "Prem Behari Narain Raizada calligraphed the English Constitution using 432 nibs; Nandalal Bose illustrated its borders." },
+      { topic: "Politics", title: "First Women's Suffrage", trivia: "New Zealand became the first self-governing country to grant all women the right to vote in 1893." },
+      { topic: "Politics", title: "Zero Capital Country", trivia: "Nauru is the only UN member state with no official capital city; Vatican City is smallest by area." },
+      { topic: "Renaissance", title: "Hindu College Calcutta (1817)", trivia: "Co-founded by Raja Ram Mohan Roy & David Hare (now Presidency University), sparking the Bengal Renaissance." },
+      { topic: "Renaissance", title: "Gutenberg's Press (~1440)", trivia: "Movable metal type in Mainz slashed book costs and accelerated Europe's Renaissance." },
+      { topic: "Renaissance", title: "Brunelleschi's Dome (1436)", trivia: "Self-supporting brick dome of Florence Cathedral built with a herringbone brick pattern." },
+      { topic: "Sculptor", title: "Ramkinkar Baij's 'Santhal Family'", trivia: "Sculpted in 1938 at Shantiniketan from laterite & cement—hailed as India's first modern public sculpture." },
+      { topic: "Sculptor", title: "Michelangelo's Signed Pietà", trivia: "Carved at age 24, the Pietà is the only sculpture Michelangelo ever signed." },
+      { topic: "Sculptor", title: "Rodin's 'The Thinker'", trivia: "Originally sculpted in 1880 atop 'The Gates of Hell' to represent poet Dante contemplating the Inferno." },
+      { topic: "Theatre", title: "Globe Theatre Colored Flags", trivia: "Shakespeare's Globe flew White flags for Comedy, Black for Tragedy, and Red for History." },
+      { topic: "Theatre", title: "Binodini Dasi & Star Theatre", trivia: "Actress Noti Binodini sacrificed her life savings to build Kolkata's Star Theatre (1883)." },
+      { topic: "Theatre", title: "Brecht's Alienation Effect", trivia: "Bertolt Brecht broke the fourth wall so audiences think critically; deeply shaped Utpal Dutt & Ajitesh Bandyopadhyay." }
     ];
 
     const MUSIC_CATALOG = [
-      { decade: "1930s", title: "Duke Ellington & Swing Era", region: "Global", trivia: "'It Don't Mean a Thing (If It Ain't Got That Swing)' (1931) coined the Swing era." },
-      { decade: "1930s", title: "K. L. Saigal & New Theatres Calcutta", region: "India / Bengal", trivia: "Starred in Devdas (1935) and Street Singer (1938) in Kolkata, shaping early playback singing." },
-      { decade: "1940s", title: "Bebop (Charlie Parker & Dizzy Gillespie)", region: "Global", trivia: "Transformed jazz into fast, virtuosic small-group improvisation at NYC's Minton's Playhouse." },
-      { decade: "1940s", title: "Lata Mangeshkar's Breakthrough (1949)", region: "India", trivia: "'Aayega Aanewala' from Mahal (1949) established her six-decade dominance." },
-      { decade: "1950s", title: "Elvis Presley & Chuck Berry", region: "Global", trivia: "Chuck Berry's 'Johnny B. Goode' (1958) was placed on NASA's Voyager Golden Record." },
-      { decade: "1950s", title: "Ravi Shankar & Ali Akbar Khan", region: "India / Bengal", trivia: "Ravi Shankar scored Pather Panchali (1955) overnight; Ali Akbar Khan recorded the first Western LP of Indian classical music in 1955." },
-      { decade: "1960s", title: "The Beatles & Rolling Stones", region: "Global", trivia: "George Harrison studied sitar under Ravi Shankar and played it on 'Norwegian Wood' (1965)." },
-      { decade: "1960s", title: "R. D. Burman & Hemanta Mukherjee", region: "India / Bengal", trivia: "Pioneered orchestral harmonies in Bengali Adhunik & Hindi cinema." },
-      { decade: "1970s", title: "Pink Floyd, Led Zeppelin & Queen", region: "Global", trivia: "Pink Floyd's 'Dark Side of the Moon' (1973) stayed on the Billboard 200 for 980+ weeks." },
-      { decade: "1970s", title: "Mohiner Ghoraguli (1975)", region: "Bengal", trivia: "Founded by Gautam Chattopadhyay in Kolkata—widely recognized as India's first Bangla rock band." },
+      { decade: "1930s", title: "Duke Ellington & Swing Era", region: "Global", trivia: "'It Don't Mean a Thing (If It Ain't Got That Swing)' (1931) named the Swing era." },
+      { decade: "1930s", title: "K. L. Saigal & New Theatres Calcutta", region: "India / Bengal", trivia: "Starred in Devdas (1935) and Street Singer (1938), shaping early playback singing." },
+      { decade: "1940s", title: "Bebop (Charlie Parker & Dizzy Gillespie)", region: "Global", trivia: "Shifted jazz into fast, complex small-group improvisation at NYC's Minton's Playhouse." },
+      { decade: "1940s", title: "Lata Mangeshkar's Breakthrough", region: "India", trivia: "'Aayega Aanewala' in Mahal (1949) launched her six-decade era." },
+      { decade: "1950s", title: "Elvis Presley & Chuck Berry", region: "Global", trivia: "Chuck Berry's 'Johnny B. Goode' (1958) flies on NASA's Voyager Golden Record." },
+      { decade: "1950s", title: "Ravi Shankar & Ali Akbar Khan", region: "India / Bengal", trivia: "Ravi Shankar scored Pather Panchali (1955) overnight; Ali Akbar Khan cut the first Western Indian classical LP." },
+      { decade: "1960s", title: "The Beatles & Rolling Stones", region: "Global", trivia: "George Harrison studied sitar with Ravi Shankar and played it on 'Norwegian Wood' (1965)." },
+      { decade: "1960s", title: "R. D. Burman & Hemanta Mukherjee", region: "India / Bengal", trivia: "Pioneered choral harmonies and modern orchestration in Bengali Adhunik & Hindi cinema." },
+      { decade: "1970s", title: "Pink Floyd, Led Zeppelin & Queen", region: "Global", trivia: "'The Dark Side of the Moon' (1973) stayed on Billboard 200 for 980+ weeks." },
+      { decade: "1970s", title: "Mohiner Ghoraguli (1975)", region: "Bengal", trivia: "Founded in Kolkata by Gautam Chattopadhyay—India's first Bangla rock band." },
       { decade: "1980s", title: "Michael Jackson ('Thriller') & U2", region: "Global", trivia: "Thriller (1982) remains the best-selling album of all time (~70M+ copies)." },
-      { decade: "1980s", title: "Ilaiyaraaja & Nazia Hassan", region: "India", trivia: "Ilaiyaraaja fused Carnatic ragas with Western counterpoint; Nazia Hassan launched South Asian disco-pop." },
-      { decade: "1990s", title: "Nirvana, Radiohead & Oasis", region: "Global", trivia: "Nirvana's 'Nevermind' (1991) sparked the grunge era; Radiohead's 'OK Computer' (1997) redefined alt-rock." },
-      { decade: "1990s", title: "A. R. Rahman, Kabir Suman & Fossils", region: "India / Bengal", trivia: "Roja (1992) transformed Indian film sound; Kabir Suman launched Jibonmukhi Bangla song (1992); Fossils formed in 1998." },
-      { decade: "2000s", title: "Coldplay, Eminem & Linkin Park", region: "Global", trivia: "Linkin Park's 'Hybrid Theory' (2000) became the best-selling debut album of the 21st century." },
-      { decade: "2010s", title: "Kendrick Lamar, BTS & Arijit Singh", region: "Global / India", trivia: "Kendrick Lamar's 'DAMN.' (2017) won the Pulitzer Prize for Music; Murshidabad-born Arijit Singh ruled playback." },
+      { decade: "1990s", title: "Nirvana, Radiohead & A. R. Rahman", region: "Global / India", trivia: "Nevermind (1991) sparked grunge; Roja (1992) & Kabir Suman's 'Tomake Chai' transformed Indian music." },
+      { decade: "2000s", title: "Coldplay, Linkin Park & Shreya Ghoshal", region: "Global / India", trivia: "Hybrid Theory (2000) became the 21st century's best-selling debut; Ghoshal debuted in Devdas (2002)." },
+      { decade: "2010s", title: "Kendrick Lamar, BTS & Arijit Singh", region: "Global / India", trivia: "'DAMN.' (2017) won the Pulitzer Prize for Music; Murshidabad's Arijit Singh dominated playback." },
       { decade: "2020s", title: "RRR 'Naatu Naatu' & Zakir Hussain Grammys", region: "Global / India", trivia: "'Naatu Naatu' won India's first Best Original Song Oscar (2023); Zakir Hussain won 3 Grammys in 2024." }
     ];
 
     const WRITERS_CATALOG = [
-      { country: "India", author: "Rabindranath Tagore", english: true, works: "Gitanjali, The Home and the World", trivia: "First non-European Literature Nobel laureate (1913) for his own English translation of Gitanjali." },
+      { country: "India", author: "Rabindranath Tagore", english: true, works: "Gitanjali, The Home and the World", trivia: "First non-European Literature Nobel laureate (1913) for his English Gitanjali." },
       { country: "India", author: "Amitav Ghosh", english: true, works: "The Shadow Lines, Ibis Trilogy", trivia: "First English-language writer to win India's Jnanpith Award (2018)." },
-      { country: "India", author: "Arundhati Roy & Salman Rushdie", english: true, works: "The God of Small Things; Midnight's Children", trivia: "Roy won the 1997 Booker Prize; Rushdie's Midnight's Children won the Booker of Bookers." },
+      { country: "India", author: "Arundhati Roy & Salman Rushdie", english: true, works: "The God of Small Things; Midnight's Children", trivia: "Roy won the 1997 Booker Prize; Rushdie won the Booker of Bookers." },
       { country: "India", author: "R. K. Narayan & Jhumpa Lahiri", english: true, works: "The Guide; Interpreter of Maladies", trivia: "Narayan created Malgudi; Lahiri won the 2000 Pulitzer Prize." },
       { country: "UK", author: "William Shakespeare", english: true, works: "Hamlet, Macbeth, The Tempest", trivia: "Coined 1,700+ English words; co-owned the Globe Theatre." },
-      { country: "UK", author: "Jane Austen, Charles Dickens & Agatha Christie", english: true, works: "Pride and Prejudice; Great Expectations; Murder on the Orient Express", trivia: "Christie is the best-selling fiction author in history (~2B copies)." },
-      { country: "Ireland", author: "James Joyce, Samuel Beckett & W. B. Yeats", english: true, works: "Ulysses; Waiting for Godot; The Tower", trivia: "Yeats (1923 Nobel) wrote the foreword to Tagore's Gitanjali." },
-      { country: "USA", author: "Mark Twain, Harper Lee & Toni Morrison", english: true, works: "Huckleberry Finn; To Kill a Mockingbird; Beloved", trivia: "Morrison (1993) was the first Black woman to win the Nobel in Literature." },
-      { country: "Africa", author: "Chinua Achebe & Wole Soyinka (Nigeria)", english: true, works: "Things Fall Apart; Death and the King's Horseman", trivia: "Soyinka became Africa's first Literature Nobel winner (1986)." },
+      { country: "UK", author: "Jane Austen, Dickens & Agatha Christie", english: true, works: "Pride and Prejudice; Great Expectations; Murder on the Orient Express", trivia: "Christie is the best-selling fiction author in history (~2B copies)." },
+      { country: "Ireland", author: "James Joyce, Beckett & W. B. Yeats", english: true, works: "Ulysses; Waiting for Godot; The Tower", trivia: "Yeats (1923 Nobel) wrote the foreword to Tagore's Gitanjali." },
+      { country: "USA", author: "Mark Twain, Harper Lee & Toni Morrison", english: true, works: "Huckleberry Finn; To Kill a Mockingbird; Beloved", trivia: "Morrison (1993) was the first Black woman to win the Literature Nobel." },
+      { country: "Africa", author: "Chinua Achebe & Wole Soyinka (Nigeria)", english: true, works: "Things Fall Apart; Death and the King's Horseman", trivia: "Soyinka was Africa's first Literature Nobel laureate (1986)." },
       { country: "Canada & Australia", author: "Margaret Atwood & Peter Carey", english: true, works: "The Handmaid's Tale; True History of the Kelly Gang", trivia: "Both are two-time Booker Prize winners." },
-      { country: "Europe", author: "Leo Tolstoy, Dostoevsky, Kafka & Camus", english: false, works: "War and Peace; Crime and Punishment; The Metamorphosis; The Stranger", trivia: "Tolstoy corresponded directly with Mahatma Gandhi on non-violence." },
-      { country: "Latin America & Asia", author: "Gabriel García Márquez & Han Kang", english: false, works: "One Hundred Years of Solitude; The Vegetarian", trivia: "Márquez pioneered Magical Realism; Han Kang won the 2024 Literature Nobel." }
+      { country: "Europe", author: "Tolstoy, Dostoevsky, Kafka & Camus", english: false, works: "War and Peace; Crime and Punishment; The Metamorphosis; The Stranger", trivia: "Tolstoy corresponded directly with Mahatma Gandhi on non-violence." },
+      { country: "Latin America & Asia", author: "García Márquez & Han Kang", english: false, works: "One Hundred Years of Solitude; The Vegetarian", trivia: "Márquez pioneered Magical Realism; Han Kang won the 2024 Literature Nobel." }
     ];
 
     const SAHITYA_BENGALI = [
@@ -478,32 +600,32 @@
 
     const BENGALI_THEATRE = [
       { year: "1854", play: "Kulinkulasarbasva — Ramnarain Tarkaratna", trivia: "First original Bengali social drama written for stage, satirizing Kulin polygamy." },
-      { year: "1860", play: "Nil Darpan — Dinabandhu Mitra", trivia: "Exposed British indigo atrocities; translated by Michael Madhusudan Dutt & led to Rev. James Long's trial." },
+      { year: "1860", play: "Nil Darpan — Dinabandhu Mitra", trivia: "Exposed indigo planters' atrocities; translated by Michael Madhusudan Dutt." },
       { year: "1872", play: "National Theatre & Girish Chandra Ghosh", trivia: "First public commercial Bengali theatre opened Dec 7, 1872 in Baghbazar with Nil Darpan." },
-      { year: "1883", play: "Binodini Dasi (Noti Binodini) & Star Theatre", trivia: "Built Star Theatre in Hatibagan; blessed by Ramakrishna Paramahamsa after Chaitanya Lila (1884)." },
+      { year: "1883", play: "Binodini Dasi (Noti Binodini) & Star Theatre", trivia: "Built Star Theatre in Hatibagan; blessed by Ramakrishna Paramahamsa after Chaitanya Lila." },
       { year: "1944", play: "Nabanna — Bijon Bhattacharya & Sambhu Mitra (IPTA)", trivia: "Staged during the Bengal Famine; sparked India's Group Theatre movement." },
-      { year: "1948", play: "Bohurupee (Sambhu & Tripti Mitra)", trivia: "Staged iconic productions of Tagore's Raktakarabi, Ibsen's Putul Khela & Raja Oedipus." },
+      { year: "1948", play: "Bohurupee (Sambhu & Tripti Mitra)", trivia: "Staged iconic productions of Raktakarabi, Putul Khela & Raja Oedipus." },
       { year: "1959–71", play: "Angar, Kallol & Tiner Talwar — Utpal Dutt", trivia: "Staged at Minerva Theatre; Ravi Shankar scored Angar; Kallol depicted the 1946 RIN Mutiny." },
-      { year: "1963–74", play: "Evam Indrajit & Michhil — Badal Sircar", trivia: "Pioneered 'Third Theatre' (anganmancha)—courtyard performances without tickets or stage lights." },
+      { year: "1963–74", play: "Evam Indrajit & Michhil — Badal Sircar", trivia: "Pioneered 'Third Theatre' (anganmancha)—courtyard theatre without tickets or stage lights." },
       { year: "1977", play: "Sajano Bagan — Manoj Mitra (Sundaram)", trivia: "Adapted into Tapan Sinha's classic film Banchharamer Bagan (1980)." }
     ];
 
     const VERIFIED_2026_DEATHS = [
       { title: "Asha Bhosle (1933–2026)", meta_date: "April 12, 2026 · Age 92", url: "https://en.wikipedia.org/wiki/Asha_Bhosle", summary: "Legendary Indian playback singer Asha Bhosle passed away in Mumbai on April 12, 2026, at age 92.", source_name: "Verified 2026", source_hint: "Music", published_at: "2026-04-12T10:00:00Z" },
-      { title: "Jaspal Rana (1976–2026)", meta_date: "June 12, 2026 · Age 49", url: "https://en.wikipedia.org/wiki/Jaspal_Rana", summary: "Indian pistol shooting legend (15 CWG medals) and coach Jaspal Rana passed away on June 12, 2026, aged 49.", source_name: "Verified 2026", source_hint: "Sport", published_at: "2026-06-12T10:00:00Z" },
-      { title: "Raja Randhir Singh (1946–2026)", meta_date: "May 27, 2026 · Age 79", url: "https://en.wikipedia.org/wiki/Randhir_Singh_(sport_shooter)", summary: "Former OCA President & 1978 Asian Games shooting gold medallist passed away on May 27, 2026, aged 79.", source_name: "Verified 2026", source_hint: "Sport", published_at: "2026-05-27T10:00:00Z" },
-      { title: "Mani Sankar Mukhopadhyay 'Sankar' (1933–2026)", meta_date: "February 20, 2026 · Age 93", url: "https://en.wikipedia.org/wiki/Mani_Sankar_Mukherjee", summary: "Eminent Bengali author of Chowringee & Seemabaddha died in Kolkata on February 20, 2026, aged 93.", source_name: "Verified 2026", source_hint: "Bengal", published_at: "2026-02-20T10:00:00Z" },
-      { title: "C. D. Gopinath (1930–2026)", meta_date: "April 9, 2026 · Age 96", url: "https://en.wikipedia.org/wiki/C._D._Gopinath", summary: "Former Indian Test cricketer from India's 1952 first Test victory against England passed away on April 9, 2026.", source_name: "Verified 2026", source_hint: "Sport", published_at: "2026-04-09T10:00:00Z" },
-      { title: "Manoj Kothari (1958–2026)", meta_date: "January 2026 · Age 67", url: "https://en.wikipedia.org/wiki/Manoj_Kothari", summary: "Former World Billiards Champion & India's national billiards coach passed away in January 2026, aged 67.", source_name: "Verified 2026", source_hint: "Sport", published_at: "2026-01-08T10:00:00Z" },
+      { title: "Jaspal Rana (1976–2026)", meta_date: "June 12, 2026 · Age 49", url: "https://en.wikipedia.org/wiki/Jaspal_Rana", summary: "Indian pistol shooting legend (15 CWG medals) and coach passed away on June 12, 2026, aged 49.", source_name: "Verified 2026", source_hint: "Sport", published_at: "2026-06-12T10:00:00Z" },
+      { title: "Raja Randhir Singh (1946–2026)", meta_date: "May 27, 2026 · Age 79", url: "https://en.wikipedia.org/wiki/Randhir_Singh_(sport_shooter)", summary: "Former OCA President & 1978 Asian Games shooting gold medallist passed away on May 27, 2026.", source_name: "Verified 2026", source_hint: "Sport", published_at: "2026-05-27T10:00:00Z" },
+      { title: "Mani Sankar Mukhopadhyay 'Sankar' (1933–2026)", meta_date: "February 20, 2026 · Age 93", url: "https://en.wikipedia.org/wiki/Mani_Sankar_Mukherjee", summary: "Eminent Bengali author of Chowringee & Seemabaddha died in Kolkata on February 20, 2026.", source_name: "Verified 2026", source_hint: "Bengal", published_at: "2026-02-20T10:00:00Z" },
+      { title: "C. D. Gopinath (1930–2026)", meta_date: "April 9, 2026 · Age 96", url: "https://en.wikipedia.org/wiki/C._D._Gopinath", summary: "Veteran Indian Test cricketer from India's 1952 first Test victory against England passed away on April 9, 2026.", source_name: "Verified 2026", source_hint: "Sport", published_at: "2026-04-09T10:00:00Z" },
+      { title: "Manoj Kothari (1958–2026)", meta_date: "January 2026 · Age 67", url: "https://en.wikipedia.org/wiki/Manoj_Kothari", summary: "Former World Billiards Champion & India's national billiards coach passed away in January 2026.", source_name: "Verified 2026", source_hint: "Sport", published_at: "2026-01-08T10:00:00Z" },
       { title: "Abhijit Gangopadhyay (1962–2026)", meta_date: "December 1, 2026", url: "https://en.wikipedia.org/wiki/Abhijit_Gangopadhyay", summary: "Former Calcutta High Court judge and Tamluk Lok Sabha MP passed away on December 1, 2026.", source_name: "Verified 2026", source_hint: "Bengal", published_at: "2026-12-01T10:00:00Z" },
-      { title: "Madan Mitra (1954–2026)", meta_date: "December 4, 2026 · Age 72", url: "https://en.wikipedia.org/wiki/Madan_Mitra", summary: "Veteran West Bengal politician and former state minister passed away in Kolkata on December 4, 2026.", source_name: "Verified 2026", source_hint: "Bengal", published_at: "2026-12-04T10:00:00Z" },
-      { title: "Teejan Bai (1956–2026)", meta_date: "July 5, 2026 · Age 70", url: "https://en.wikipedia.org/wiki/Teejan_Bai", summary: "Padma Vibhushan Pandavani folk exponent died in Raipur on July 5, 2026, aged 70.", source_name: "Verified 2026", source_hint: "Music", published_at: "2026-07-05T10:00:00Z" },
+      { title: "Madan Mitra (1954–2026)", meta_date: "December 4, 2026 · Age 72", url: "https://en.wikipedia.org/wiki/Madan_Mitra", summary: "Veteran West Bengal politician passed away in Kolkata on December 4, 2026.", source_name: "Verified 2026", source_hint: "Bengal", published_at: "2026-12-04T10:00:00Z" },
+      { title: "Teejan Bai (1956–2026)", meta_date: "July 5, 2026 · Age 70", url: "https://en.wikipedia.org/wiki/Teejan_Bai", summary: "Padma Vibhushan Pandavani folk exponent died in Raipur on July 5, 2026.", source_name: "Verified 2026", source_hint: "Music", published_at: "2026-07-05T10:00:00Z" },
       { title: "Dolly Parton (1946–2026)", meta_date: "August 25, 2026 · Age 80", url: "https://en.wikipedia.org/wiki/Dolly_Parton", summary: "American country music icon passed away on August 25, 2026, aged 80.", source_name: "Verified 2026", source_hint: "Music", published_at: "2026-08-25T10:00:00Z" },
       { title: "King Harald V of Norway (1937–2026)", meta_date: "August 28, 2026 · Age 89", url: "https://en.wikipedia.org/wiki/Harald_V_of_Norway", summary: "King Harald V of Norway passed away on August 28, 2026, after reigning for 35 years.", source_name: "Verified 2026", source_hint: "Politics", published_at: "2026-08-28T10:00:00Z" }
     ];
 
     // =========================================================================
-    // 3. LIVE RSS & WIKIPEDIA AUTO-UPDATERS
+    // 5. LIVE SOURCES & STATE INITIALIZATION
     // =========================================================================
     const RSS_SOURCES = [
       { name: "The Hindu - National", url: "https://www.thehindu.com/news/national/feeder/default.rss", hint: "India" },
@@ -526,7 +648,7 @@
     ];
 
     const GAME_RSS = [
-      { name: "Google News - Video Games", url: "https://news.google.com/rss/search?q=" + encodeURIComponent('"video game" OR "Game Awards" OR "GTA" 2026') + "&hl=en-IN&gl=IN&ceid=IN:en" }
+      { name: "Google News - AAA & GOTY Games", url: "https://news.google.com/rss/search?q=" + encodeURIComponent('"Game Awards" OR "GTA 6" OR "AAA game" 2026') + "&hl=en-IN&gl=IN&ceid=IN:en" }
     ];
 
     const TRIVIA_WIKI_SEEDS = {
@@ -535,12 +657,9 @@
       Geography: "UNESCO World Heritage Site", History: "Archaeological discovery", Hollywood: "Academy Award for Best Picture",
       Institutions: "Historic university", Music: "Grammy Hall of Fame", Paintings: "Famous oil painting",
       Personalities: "Bharat Ratna", Politics: "Constitutional history", Renaissance: "Italian Renaissance",
-      Sculptor: "Famous bronze marble sculpture", Theatre: "Bengali theatre playwright"
+      Sculptor: "Famous sculpture", Theatre: "Bengali theatre playwright"
     };
 
-    // =========================================================================
-    // 4. STATE, CLASSIFIER & UTILITIES
-    // =========================================================================
     function loadJson(key, fallback) {
       try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch { return fallback; }
     }
@@ -552,18 +671,22 @@
     let memItems = loadJson(MEM_KEY, []);
     let gameItems = loadJson(GAMES_KEY, []);
     let triviaItems = loadJson(TRIVIA_KEY, []);
+    let filmItems = loadJson(FILMS_EXTRA_KEY, []);
     let savedBank = loadJson(SAVED_KEY, []);
 
     let currentView = "news";
     let activeNewsTopic = "All News";
     let activeTriviaTopic = "All";
-    let activeGameEra = "All";
+    let activeGameFilter = "All";
     let activeMemCat = "All";
     let filmIndustry = "all";
     let filmDecade = "All";
     let musicDecade = "All";
     let activeCountry = "All";
     let savedOnly = false;
+
+    // Daily Quiz State
+    let activeQuizSession = null;
 
     const KEYWORD_WEIGHTS = {
       Bengal: { "west bengal": 5, "kolkata": 4.5, "calcutta": 4.5, "bengal": 4, "bengali": 4, "sundarbans": 4, "darjeeling": 3.5, "tagore": 3.5, "satyajit ray": 4, "durga puja": 4, "mohun bagan": 4.5, "east bengal": 4.5 },
@@ -574,7 +697,6 @@
       History: { "history": 4, "ancient": 3.5, "medieval": 4, "archaeology": 4.5, "excavation": 4, "dynasty": 4, "empire": 3.5, "treaty": 3, "battle": 3.5, "century": 2.5 },
       Sport: { "sport": 4.5, "sports": 4.5, "cricket": 4.5, "cricketer": 4.5, "test match": 4.5, "ipl": 4.5, "bcci": 4.5, "football": 4.5, "fifa": 4.5, "olympic": 4.5, "olympics": 4.5, "asian games": 4.5, "chess": 4.5, "shooting": 4, "billiards": 4.5, "world cup": 4 }
     };
-
     const COMPILED_RULES = {};
     for (const [cat, dict] of Object.entries(KEYWORD_WEIGHTS)) {
       COMPILED_RULES[cat] = Object.entries(dict).map(([kw, weight]) => ({
@@ -601,7 +723,6 @@
       const doc = new DOMParser().parseFromString(raw, "text/html");
       return (doc.body.textContent || "").replace(/\s+/g, " ").trim();
     }
-
     function safeIsoDate(raw) {
       if (!raw) return new Date().toISOString();
       try {
@@ -610,16 +731,17 @@
         return isNaN(d.getTime()) ? new Date().toISOString() : d.toISOString();
       } catch { return new Date().toISOString(); }
     }
-
     function escapeHtml(str) {
       return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
-
     function getTodayStr() {
       const d = new Date();
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     }
 
+    // =========================================================================
+    // 6. FETCHERS & SEEDERS
+    // =========================================================================
     async function fetchRss(source) {
       const res = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(source.url)}`);
       if (!res.ok) return [];
@@ -663,9 +785,47 @@
       })).filter(x => x.title && x.url && x.summary.length > 40);
     }
 
-    // =========================================================================
-    // 5. MERGE & AUTO-UPDATE FUNCTIONS
-    // =========================================================================
+    function seedAllBuiltIn() {
+      // Films
+      const filmSeen = new Set(filmItems.map(f => `${f.industry}::${f.title}::${f.year}`));
+      for (const [ind, dec, yr, title, dir, trivia] of SEED_FILMS_RAW) {
+        const industry = ind === "h" ? "hollywood" : "bollywood";
+        const key = `${industry}::${title}::${yr}`;
+        if (!filmSeen.has(key)) {
+          filmSeen.add(key);
+          filmItems.push({ industry, decade: dec, year: yr, title, director: dir, trivia });
+        }
+      }
+      saveJson(FILMS_EXTRA_KEY, filmItems);
+
+      // Games (sorted GOTY -> AAA -> Classic)
+      const gameSeen = new Set(gameItems.map(g => g.title.toLowerCase()));
+      for (const g of SEED_GAMES) {
+        if (!gameSeen.has(g.title.toLowerCase())) { gameSeen.add(g.title.toLowerCase()); gameItems.push(g); }
+      }
+      sortGamesList();
+      saveJson(GAMES_KEY, gameItems);
+
+      // Trivia
+      const trivSeen = new Set(triviaItems.map(t => `${t.topic}::${t.title}`));
+      for (const t of SEED_TRIVIA) {
+        if (!trivSeen.has(`${t.topic}::${t.title}`)) { trivSeen.add(`${t.topic}::${t.title}`); triviaItems.push(t); }
+      }
+      saveJson(TRIVIA_KEY, triviaItems);
+
+      // Memoriam
+      const memSeen = new Set(memItems.map(m => m.url));
+      for (const d of VERIFIED_2026_DEATHS) {
+        if (!memSeen.has(d.url)) { memSeen.add(d.url); memItems.push({ ...d, categories: classify(d.title, d.summary, d.source_hint) }); }
+      }
+      saveJson(MEM_KEY, memItems);
+    }
+
+    function sortGamesList() {
+      const rank = { GOTY: 1, AAA: 2, Classic: 3 };
+      gameItems.sort((a, b) => (rank[a.tier] || 4) - (rank[b.tier] || 4) || (b.year - a.year));
+    }
+
     async function refreshNewsOnly(silent = false) {
       const settled = await Promise.allSettled(RSS_SOURCES.map(fetchRss));
       const fresh = settled.flatMap(r => r.status === "fulfilled" ? r.value : []);
@@ -681,26 +841,12 @@
       newsItems = newsItems.slice(0, 220);
       saveJson(NEWS_KEY, newsItems);
       renderNews();
-      if (!silent) showBanner(`Loaded ${added} new news articles!`);
+      if (!silent) showBanner(`Loaded +${added} new news stories!`);
       return added;
     }
 
-    function seedMemoriam() {
-      const seen = new Set(memItems.map(m => m.url));
-      for (const d of VERIFIED_2026_DEATHS) {
-        if (!seen.has(d.url)) {
-          seen.add(d.url);
-          memItems.push({ ...d, categories: classify(d.title, d.summary, d.source_hint) });
-        }
-      }
-      saveJson(MEM_KEY, memItems);
-    }
-
     async function refreshMemoriam(silent = false) {
-      const settled = await Promise.allSettled([
-        fetchWikiCategory("Category:2026_deaths", 15),
-        ...MEMORIAM_RSS.map(fetchRss)
-      ]);
+      const settled = await Promise.allSettled([fetchWikiCategory("Category:2026_deaths", 15), ...MEMORIAM_RSS.map(fetchRss)]);
       const seen = new Set(memItems.map(m => m.url));
       let added = 0;
       for (const res of settled) {
@@ -710,9 +856,8 @@
           seen.add(item.url);
           memItems.unshift({
             title: item.title.includes("2026") ? item.title : `${item.title} († 2026)`,
-            meta_date: item.source_name ? item.source_name : "2026",
-            url: item.url, summary: item.summary,
-            source_name: item.source_name || "Wikipedia · 2026 Deaths",
+            meta_date: item.source_name || "2026",
+            url: item.url, summary: item.summary, source_name: item.source_name || "Wikipedia · 2026 Deaths",
             published_at: item.published_at || new Date().toISOString(),
             categories: classify(item.title, item.summary, item.source_hint || "")
           });
@@ -722,26 +867,12 @@
       memItems = memItems.slice(0, 150);
       saveJson(MEM_KEY, memItems);
       renderMemoriam();
-      if (!silent) showBanner(`Added ${added} new 2026 personalities!`);
+      if (!silent) showBanner(`Added +${added} new 2026 personalities!`);
       return added;
     }
 
-    function seedGames() {
-      const seen = new Set(gameItems.map(g => g.title.toLowerCase()));
-      for (const g of SEED_GAMES) {
-        if (!seen.has(g.title.toLowerCase())) {
-          seen.add(g.title.toLowerCase());
-          gameItems.push(g);
-        }
-      }
-      saveJson(GAMES_KEY, gameItems);
-    }
-
     async function refreshVideoGames(silent = false) {
-      const settled = await Promise.allSettled([
-        fetchWikiCategory("Category:2026_video_games", 12),
-        ...GAME_RSS.map(fetchRss)
-      ]);
+      const settled = await Promise.allSettled([fetchWikiCategory("Category:2026_video_games", 10), ...GAME_RSS.map(fetchRss)]);
       const seen = new Set(gameItems.map(g => g.title.toLowerCase()));
       let added = 0;
       for (const res of settled) {
@@ -749,21 +880,19 @@
         for (const item of res.value) {
           if (seen.has(item.title.toLowerCase())) continue;
           seen.add(item.title.toLowerCase());
-          gameItems.unshift({
-            era: "2026 Releases",
-            year: 2026,
-            title: item.title,
-            studio: item.source_name || "2026 Release",
-            trivia: item.summary,
-            url: item.url
+          const isAaa = /gta|grand theft|zelda|resident evil|007|witcher|award|goty|sony|nintendo|xbox|capcom/i.test(item.title + " " + item.summary);
+          gameItems.push({
+            tier: isAaa ? "AAA" : "Classic", era: "2026 Releases", year: 2026,
+            title: item.title, studio: item.source_name || "2026 Release", trivia: item.summary, url: item.url
           });
           added++;
         }
       }
+      sortGamesList();
       gameItems = gameItems.slice(0, 140);
       saveJson(GAMES_KEY, gameItems);
       renderGames();
-      if (!silent) showBanner(`Updated Video Games: +${added} new 2026 games/news added!`);
+      if (!silent) showBanner(`Updated Video Games (+${added} new)!`);
       return added;
     }
 
@@ -777,34 +906,21 @@
       const g = res[0];
       const yrMatch = g.summary.match(/\b(19[7-9]\d|20[0-2]\d)\b/);
       const yr = yrMatch ? Number(yrMatch[1]) : 2026;
-      const era = yr >= 2026 ? "2026 Releases" : yr >= 2020 ? "2020s" : yr >= 2010 ? "2010s" : yr >= 2000 ? "2000s" : yr >= 1990 ? "1990s" : "1970s–80s";
-      gameItems.unshift({ era, year: yr, title: g.title, studio: "Wikipedia", trivia: g.summary, url: g.url });
+      gameItems.unshift({ tier: "AAA", era: yr >= 2026 ? "2026 Releases" : `${Math.floor(yr/10)*10}s`, year: yr, title: g.title, studio: "Wikipedia", trivia: g.summary, url: g.url });
+      sortGamesList();
       saveJson(GAMES_KEY, gameItems);
       inp.value = "";
       renderGames();
       showBanner(`Added game: ${g.title}`);
     }
 
-    function seedTrivia() {
-      const seen = new Set(triviaItems.map(t => `${t.topic}::${t.title}`));
-      for (const t of SEED_TRIVIA) {
-        if (!seen.has(`${t.topic}::${t.title}`)) {
-          seen.add(`${t.topic}::${t.title}`);
-          triviaItems.push(t);
-        }
-      }
-      saveJson(TRIVIA_KEY, triviaItems);
-    }
-
     async function refreshTriviaTopic(topicName, silent = false) {
-      const targetTopics = topicName === "All"
+      const targets = topicName === "All"
         ? Object.keys(TRIVIA_WIKI_SEEDS).sort(() => 0.5 - Math.random()).slice(0, 3)
         : [topicName];
-      let added = 0;
       const seen = new Set(triviaItems.map(t => `${t.topic}::${t.title}`));
-      const results = await Promise.allSettled(
-        targetTopics.map(tp => fetchWikiSearch(TRIVIA_WIKI_SEEDS[tp] || tp, 3).then(arr => ({ tp, arr })))
-      );
+      let added = 0;
+      const results = await Promise.allSettled(targets.map(tp => fetchWikiSearch(TRIVIA_WIKI_SEEDS[tp] || tp, 3).then(arr => ({ tp, arr }))));
       for (const r of results) {
         if (r.status !== "fulfilled") continue;
         for (const item of r.value.arr) {
@@ -815,14 +931,12 @@
           added++;
         }
       }
-      triviaItems = triviaItems.slice(0, 260);
+      triviaItems = triviaItems.slice(0, 280);
       saveJson(TRIVIA_KEY, triviaItems);
       renderTrivia();
       if (!silent) showBanner(`Fetched +${added} new trivia entries!`);
       return added;
     }
-
-    function refreshCurrentTriviaTopic() { refreshTriviaTopic(activeTriviaTopic, false); }
 
     async function fetchCustomTriviaTopic(e) {
       e.preventDefault();
@@ -831,14 +945,35 @@
       if (!val) return;
       const tp = activeTriviaTopic === "All" ? "Personalities" : activeTriviaTopic;
       const res = await fetchWikiSearch(val, 2);
-      if (!res.length) { showBanner(`No Wikipedia trivia found for "${val}".`, "error"); return; }
-      for (const item of res) {
-        triviaItems.unshift({ topic: tp, title: item.title, trivia: item.summary, url: item.url });
-      }
+      if (!res.length) { showBanner(`No trivia found for "${val}".`, "error"); return; }
+      for (const item of res) triviaItems.unshift({ topic: tp, title: item.title, trivia: item.summary, url: item.url });
       saveJson(TRIVIA_KEY, triviaItems);
       inp.value = "";
       renderTrivia();
       showBanner(`Added trivia under ${tp}: ${res[0].title}`);
+    }
+
+    async function fetchMoreDecadeFilms() {
+      const dec = filmDecade === "All" ? "1990s" : filmDecade;
+      const indLabel = filmIndustry === "bollywood" ? "Hindi Bollywood film" : "Hollywood American film";
+      const res = await fetchWikiSearch(`${dec} ${indLabel} classic`, 4);
+      if (!res.length) { showBanner("No extra films loaded.", "error"); return; }
+      const seen = new Set(filmItems.map(f => f.title.toLowerCase()));
+      let added = 0;
+      for (const r of res) {
+        if (seen.has(r.title.toLowerCase())) continue;
+        seen.add(r.title.toLowerCase());
+        const yrM = r.summary.match(/\b(19[3-9]\d|20[0-2]\d)\b/);
+        filmItems.push({
+          industry: filmIndustry === "bollywood" ? "bollywood" : "hollywood",
+          decade: dec, year: yrM ? Number(yrM[1]) : Number(dec.slice(0, 4)),
+          title: r.title.replace(/\s*\([^)]*film\)/i, ""), director: "Wikipedia Film Archive", trivia: r.summary
+        });
+        added++;
+      }
+      saveJson(FILMS_EXTRA_KEY, filmItems);
+      renderFilms();
+      showBanner(`Added +${added} more ${dec} films from Wikipedia!`);
     }
 
     async function runDailySync(manual = false) {
@@ -848,34 +983,227 @@
       btn.disabled = true; sp.classList.remove("hidden");
       badge.textContent = "Auto-updating lists...";
       try {
-        const [n, m, g, t] = await Promise.all([
-          refreshNewsOnly(true),
-          refreshMemoriam(true),
-          refreshVideoGames(true),
-          refreshTriviaTopic("All", true)
-        ]);
+        const [n, m, g, t] = await Promise.all([refreshNewsOnly(true), refreshMemoriam(true), refreshVideoGames(true), refreshTriviaTopic("All", true)]);
         const today = getTodayStr();
         try { localStorage.setItem(SYNC_KEY, today); } catch {}
         badge.textContent = `✓ Auto-updated today (${today})`;
-        if (manual) showBanner(`All lists updated! +${n} news, +${m} 2026 deaths, +${g} games, +${t} trivia.`);
+        if (manual) showBanner(`Updated! +${n} news, +${m} 2026 deaths, +${g} games, +${t} trivia.`);
       } finally {
         btn.disabled = false; sp.classList.add("hidden");
       }
     }
 
     // =========================================================================
-    // 6. SAVE BANK & EXPORT
+    // 7. DAILY 10-QUESTION QUIZ GAME (ANY TOPIC, 10 QUESTIONS / DAY)
+    // =========================================================================
+    const QUIZ_TOPICS = [
+      "Mixed All Topics", "Hollywood", "Bollywood", "Video Games (GOTY & AAA)",
+      "Music & Bands", "Bengal", "India", "Sport", "Authors & Books",
+      "Sahitya Akademi & Jnanpith", "Bengali Theatre", "History", "Geography",
+      "Politics", "Biology & Animals", "Paintings & Sculptors", "Renaissance", "Died in 2026"
+    ];
+
+    function getDailyQuizState() {
+      const today = getTodayStr();
+      const stored = loadJson(DAILY_QUIZ_KEY, { date: today, played: 0, correct: 0, history: [] });
+      if (stored.date !== today) return { date: today, played: 0, correct: 0, history: [] };
+      return stored;
+    }
+
+    function saveDailyQuizState(st) {
+      saveJson(DAILY_QUIZ_KEY, st);
+      document.getElementById("dailyQuizCounter").textContent = `${st.played} / 10`;
+    }
+
+    function buildQuestionPoolForTopic(topic) {
+      const pool = [];
+      const add = (prompt, answer, info) => pool.push({ prompt, answer, info });
+
+      if (topic === "Hollywood" || topic === "Mixed All Topics") {
+        for (const f of filmItems.filter(x => x.industry === "hollywood")) {
+          add(`Which ${f.year} Hollywood classic directed by ${f.director} has this trivia: "${f.trivia}"`, f.title, `${f.title} (${f.year}) — Dir: ${f.director}`);
+        }
+      }
+      if (topic === "Bollywood" || topic === "Mixed All Topics") {
+        for (const f of filmItems.filter(x => x.industry === "bollywood")) {
+          add(`Identify this ${f.year} Bollywood film (${f.director}): "${f.trivia}"`, f.title, `${f.title} (${f.year}) — Dir: ${f.director}`);
+        }
+      }
+      if (topic === "Video Games (GOTY & AAA)" || topic === "Mixed All Topics") {
+        for (const g of gameItems) {
+          add(`Which ${g.year} video game (${g.studio}) matches this clue: "${g.trivia}"`, g.title, `${g.title} (${g.year}) — ${g.tier}`);
+        }
+      }
+      if (topic === "Music & Bands" || topic === "Mixed All Topics") {
+        for (const m of MUSIC_CATALOG) add(`Which ${m.decade} music milestone is described here: "${m.trivia}"`, m.title, `${m.title} (${m.decade})`);
+      }
+      if (topic === "Authors & Books" || topic === "Mixed All Topics") {
+        for (const w of WRITERS_CATALOG) add(`Which writer (${w.country}) wrote "${w.works}"? Clue: ${w.trivia}`, w.author, `${w.author} — ${w.works}`);
+      }
+      if (topic === "Sahitya Akademi & Jnanpith" || topic === "Mixed All Topics") {
+        for (const s of SAHITYA_BENGALI) add(`Who won the ${s.year} Sahitya Akademi Award for "${s.book}"?`, s.author, `${s.author} (${s.year}) — ${s.trivia}`);
+        for (const j of JNANPITH_TRIVIA) add(`Identify the Jnanpith laureate (${j.badge}, Work: ${j.work}): ${j.trivia}`, j.winner, `${j.winner} — ${j.work}`);
+      }
+      if (topic === "Bengali Theatre" || topic === "Mixed All Topics") {
+        for (const t of BENGALI_THEATRE) add(`Identify this Bengali theatre landmark (${t.year}): "${t.trivia}"`, t.play, `${t.play} (${t.year})`);
+      }
+      if (topic === "Died in 2026" || topic === "Mixed All Topics") {
+        for (const d of memItems) add(`Which famous personality passed away in 2026? Clue: "${d.summary}"`, d.title, d.summary);
+      }
+
+      // Map Trivia Hub topics
+      const triviaMap = {
+        "Bengal": ["Bengal"], "History": ["History"], "Geography": ["Geography"], "Politics": ["Politics"],
+        "Biology & Animals": ["Biology", "Animals"], "Paintings & Sculptors": ["Paintings", "Sculptor"],
+        "Renaissance": ["Renaissance"], "Hollywood": ["Hollywood"], "Bollywood": ["Bollywood"],
+        "Music & Bands": ["Music"], "Authors & Books": ["Authors", "Books"], "Bengali Theatre": ["Theatre"]
+      };
+      const matchTopics = topic === "Mixed All Topics" ? TRIVIA_TOPICS.slice(1) : (triviaMap[topic] || []);
+      for (const t of triviaItems) {
+        if (matchTopics.includes(t.topic)) {
+          add(`[${t.topic}] Which subject/fact matches: "${t.trivia}"`, t.title, t.trivia);
+        }
+      }
+
+      // News-based topics (India, Sport, Bengal, etc.)
+      if (["India", "Sport", "Bengal", "Politics", "Music", "Geography", "History"].includes(topic)) {
+        for (const n of newsItems.filter(x => x.categories.includes(topic))) {
+          add(`[Recent News · ${topic}] Identify the headline for this story: "${n.summary.slice(0, 180)}..."`, n.title, n.summary);
+        }
+      }
+
+      return pool;
+    }
+
+    function renderQuizSetup() {
+      const sel = document.getElementById("quizTopicSelect");
+      if (!sel.options.length) {
+        sel.innerHTML = QUIZ_TOPICS.map(t => `<option value="${t}">${t}</option>`).join("");
+      }
+      const st = getDailyQuizState();
+      document.getElementById("dailyQuizCounter").textContent = `${st.played} / 10`;
+      const arena = document.getElementById("quizArena");
+
+      if (st.played >= 10) {
+        arena.innerHTML = `
+          <div class="text-center py-8 space-y-3">
+            <div class="text-4xl">🏆</div>
+            <h3 class="text-2xl font-bold text-slate-900">Today's 10 Questions Complete!</h3>
+            <p class="text-base text-slate-600">You scored <strong class="text-emerald-700">${st.correct} / 10</strong> today (${st.date}).</p>
+            <p class="text-xs text-slate-500">Come back tomorrow for a fresh set of 10 daily questions!</p>
+          </div>`;
+        return;
+      }
+
+      if (!activeQuizSession) {
+        arena.innerHTML = `
+          <div class="text-center py-8 space-y-2">
+            <p class="text-base font-semibold text-slate-700">Choose any topic above and click <strong>Start Today's Quiz</strong></p>
+            <p class="text-xs text-slate-500">You have <strong>${10 - st.played} questions</strong> remaining for today.</p>
+          </div>`;
+        return;
+      }
+
+      const qObj = activeQuizSession.questions[activeQuizSession.index];
+      if (!qObj) { activeQuizSession = null; renderQuizSetup(); return; }
+
+      arena.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
+            <span>Topic: <strong class="text-slate-800">${escapeHtml(activeQuizSession.topic)}</strong></span>
+            <span>Question ${st.played + 1} of 10 · Today's Score: <strong class="text-emerald-700">${st.correct}</strong></span>
+          </div>
+          <h3 class="text-lg font-bold text-slate-900 leading-snug">${escapeHtml(qObj.prompt)}</h3>
+          <div class="grid grid-cols-1 gap-2.5" id="quizOptionsBox">
+            ${qObj.options.map((opt, idx) => `
+              <button onclick="answerDailyQuestion(${idx})"
+                class="text-left px-4 py-3 rounded-xl border border-slate-300 hover:border-amber-500 hover:bg-amber-50 text-sm font-medium transition">
+                <span class="font-bold mr-2 text-slate-500">${["A","B","C","D"][idx]}.</span> ${escapeHtml(opt)}
+              </button>`).join("")}
+          </div>
+          <div id="quizFeedback" class="hidden rounded-xl p-3.5 text-sm border"></div>
+        </div>`;
+    }
+
+    function startDailyQuiz() {
+      const st = getDailyQuizState();
+      if (st.played >= 10) { renderQuizSetup(); return; }
+      const topic = document.getElementById("quizTopicSelect").value;
+      let pool = buildQuestionPoolForTopic(topic);
+      if (pool.length < 4) pool = buildQuestionPoolForTopic("Mixed All Topics");
+
+      const shuffled = [...pool].sort(() => 0.5 - Math.random());
+      const needed = 10 - st.played;
+      const picked = shuffled.slice(0, needed);
+
+      const questions = picked.map(item => {
+        const distractors = pool
+          .filter(x => x.answer !== item.answer)
+          .sort(() => 0.5 - Math.random())
+          .slice(0, 3)
+          .map(x => x.answer);
+        while (distractors.length < 3) distractors.push("None of these");
+        const options = [item.answer, ...distractors].sort(() => 0.5 - Math.random());
+        return { ...item, options, correctIdx: options.indexOf(item.answer) };
+      });
+
+      activeQuizSession = { topic, index: 0, questions, answeredCurrent: false };
+      renderQuizSetup();
+    }
+
+    function answerDailyQuestion(chosenIdx) {
+      if (!activeQuizSession || activeQuizSession.answeredCurrent) return;
+      activeQuizSession.answeredCurrent = true;
+
+      const qObj = activeQuizSession.questions[activeQuizSession.index];
+      const isRight = chosenIdx === qObj.correctIdx;
+
+      const st = getDailyQuizState();
+      st.played += 1;
+      if (isRight) st.correct += 1;
+      saveDailyQuizState(st);
+
+      const buttons = document.querySelectorAll("#quizOptionsBox button");
+      buttons.forEach((b, i) => {
+        b.disabled = true;
+        if (i === qObj.correctIdx) b.className = "text-left px-4 py-3 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 text-sm font-bold";
+        else if (i === chosenIdx) b.className = "text-left px-4 py-3 rounded-xl border-2 border-red-400 bg-red-50 text-red-900 text-sm font-medium";
+      });
+
+      const fb = document.getElementById("quizFeedback");
+      fb.className = isRight
+        ? "rounded-xl p-3.5 text-sm border bg-emerald-50 border-emerald-200 text-emerald-900 space-y-2"
+        : "rounded-xl p-3.5 text-sm border bg-rose-50 border-rose-200 text-rose-900 space-y-2";
+      fb.innerHTML = `
+        <p class="font-bold">${isRight ? "✓ Correct!" : "✗ Not quite! Correct Answer: " + escapeHtml(qObj.answer)}</p>
+        <p class="text-xs">${escapeHtml(qObj.info)}</p>
+        <button onclick="nextDailyQuestion()" class="bg-slate-900 text-white text-xs font-bold px-4 py-2 rounded-lg">
+          ${st.played >= 10 ? "Finish Today's Quiz →" : "Next Question →"}
+        </button>`;
+      fb.classList.remove("hidden");
+    }
+
+    function nextDailyQuestion() {
+      if (!activeQuizSession) return;
+      activeQuizSession.index += 1;
+      activeQuizSession.answeredCurrent = false;
+      renderQuizSetup();
+    }
+
+    // =========================================================================
+    // 8. SAVE BANK, EXPORT & VIEW RENDERING
     // =========================================================================
     function isSaved(key) { return savedBank.some(x => x.key === key); }
-    function toggleSaveItem(key, title, section, detail, url = "") {
-      const idx = savedBank.findIndex(x => x.key === key);
+    function toggleRegSave(regId) {
+      const obj = window.__REG[regId];
+      if (!obj) return;
+      const idx = savedBank.findIndex(x => x.key === obj.key);
       if (idx >= 0) savedBank.splice(idx, 1);
-      else savedBank.push({ key, title, section, detail, url });
+      else savedBank.push(obj);
       saveJson(SAVED_KEY, savedBank);
-      updateSavedCount();
+      document.getElementById("savedCount").textContent = savedBank.length;
       renderCurrentView();
     }
-    function updateSavedCount() { document.getElementById("savedCount").textContent = savedBank.length; }
     function toggleSavedFilter() {
       savedOnly = !savedOnly;
       document.getElementById("savedFilterBtn").className = savedOnly
@@ -887,8 +1215,7 @@
       const lines = ["# QuizPulse — Saved Quiz Bank\n"];
       if (!savedBank.length) lines.push("_No saved items yet._");
       for (const x of savedBank) {
-        lines.push(`## [${x.section}] ${x.title}`);
-        lines.push(`${x.detail}`);
+        lines.push(`## [${x.section}] ${x.title}\n${x.detail}`);
         if (x.url) lines.push(`- Link: ${x.url}`);
         lines.push("");
       }
@@ -897,7 +1224,6 @@
       const a = document.createElement("a"); a.href = u; a.download = "quizpulse-bank.md"; a.click();
       URL.revokeObjectURL(u);
     }
-
     function showBanner(msg, type = "info") {
       const el = document.getElementById("statusBanner");
       el.className = type === "error"
@@ -908,22 +1234,21 @@
       setTimeout(() => el.classList.add("hidden"), 5000);
     }
 
-    // =========================================================================
-    // 7. VIEW RENDERERS
-    // =========================================================================
     function switchMainView(v) {
       currentView = v;
-      for (const id of ["news", "trivia", "games", "memoriam", "films", "music", "lit"]) {
+      for (const id of ["news", "quiz", "trivia", "games", "memoriam", "films", "music", "lit"]) {
         document.getElementById(`view-${id}`).classList.toggle("hidden", id !== v);
         document.getElementById(`nav-${id}`).className = id === v
           ? "px-2.5 py-1.5 rounded-lg text-xs font-semibold transition bg-amber-500 text-slate-950"
-          : "px-2.5 py-1.5 rounded-lg text-xs font-semibold transition text-slate-200 hover:text-white";
+          : (id === "quiz" ? "px-2.5 py-1.5 rounded-lg text-xs font-semibold transition text-emerald-300 hover:text-white" : "px-2.5 py-1.5 rounded-lg text-xs font-semibold transition text-slate-200 hover:text-white");
       }
       renderCurrentView();
     }
 
     function renderCurrentView() {
+      window.__REG = {};
       if (currentView === "news") renderNews();
+      if (currentView === "quiz") renderQuizSetup();
       if (currentView === "trivia") renderTrivia();
       if (currentView === "games") renderGames();
       if (currentView === "memoriam") renderMemoriam();
@@ -935,34 +1260,19 @@
     function renderNews() {
       const counts = { Bengal: 0, Geography: 0, History: 0, India: 0, Music: 0, Politics: 0, Sport: 0 };
       for (const n of newsItems) for (const c of n.categories) if (counts[c] !== undefined) counts[c]++;
-
-      // Vertical alphabetical left sidebar
       document.getElementById("newsLeftSidebar").innerHTML = NEWS_TOPICS.map(t => {
         const cnt = t === "All News" ? newsItems.length : (counts[t] || 0);
-        const cls = activeNewsTopic === t
-          ? "bg-slate-900 text-white font-semibold"
-          : "bg-slate-50 hover:bg-slate-100 text-slate-700";
-        return `
-          <button onclick="activeNewsTopic='${t}';renderNews()"
-            class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm border border-slate-200 transition ${cls}">
-            <span>${t}</span>
-            <span class="text-xs opacity-75">${cnt}</span>
-          </button>`;
+        const cls = activeNewsTopic === t ? "bg-slate-900 text-white font-semibold" : "bg-slate-50 hover:bg-slate-100 text-slate-700";
+        return `<button onclick="activeNewsTopic='${t}';renderNews()" class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm border border-slate-200 transition ${cls}"><span>${t}</span><span class="text-xs opacity-75">${cnt}</span></button>`;
       }).join("");
 
       const q = document.getElementById("newsSearch").value.trim().toLowerCase();
-      const filtered = newsItems.filter(n => {
-        if (savedOnly && !isSaved(`news::${n.url}`)) return false;
-        if (activeNewsTopic !== "All News" && !n.categories.includes(activeNewsTopic)) return false;
-        if (q && !`${n.title} ${n.summary} ${n.source_name}`.toLowerCase().includes(q)) return false;
-        return true;
-      });
-
-      const grid = document.getElementById("newsGrid");
+      const filtered = newsItems.filter(n => (!savedOnly || isSaved(`news::${n.url}`)) && (activeNewsTopic === "All News" || n.categories.includes(activeNewsTopic)) && (!q || `${n.title} ${n.summary} ${n.source_name}`.toLowerCase().includes(q)));
       document.getElementById("newsEmpty").classList.toggle("hidden", filtered.length > 0);
-      grid.innerHTML = filtered.slice(0, 60).map(n => {
+      document.getElementById("newsGrid").innerHTML = filtered.slice(0, 60).map(n => {
         const key = `news::${n.url}`;
         const saved = isSaved(key);
+        const rid = regItem({ key, title: n.title, section: `News · ${n.categories[0]}`, detail: n.summary, url: n.url });
         const tags = n.categories.map(c => `<span class="text-[11px] font-semibold px-2 py-0.5 rounded border ${BADGE_COLORS[c] || BADGE_COLORS.General}">${c}</span>`).join("");
         return `
           <article class="bg-white rounded-xl border border-slate-200 shadow-sm flex flex-col overflow-hidden">
@@ -972,8 +1282,7 @@
               <h3 class="font-bold text-sm md:text-base text-slate-900"><a href="${escapeHtml(n.url)}" target="_blank" rel="noopener" class="hover:text-amber-700">${escapeHtml(n.title)}</a></h3>
               <p class="text-xs text-slate-600 line-clamp-3 flex-1">${escapeHtml(n.summary)}</p>
               <div class="flex items-center justify-between pt-2 border-t border-slate-100">
-                <button onclick="toggleSaveItem('${escapeHtml(key)}','${escapeHtml(n.title)}','News · ${escapeHtml(n.categories[0])}','${escapeHtml(n.summary)}','${escapeHtml(n.url)}')"
-                  class="text-xs px-2.5 py-1 rounded-lg border ${saved ? "bg-amber-100 border-amber-300 text-amber-900" : "bg-white border-slate-300 text-slate-700"}">${saved ? "★ Saved" : "☆ Save"}</button>
+                <button onclick="toggleRegSave('${rid}')" class="text-xs px-2.5 py-1 rounded-lg border ${saved ? "bg-amber-100 border-amber-300 text-amber-900" : "bg-white border-slate-300 text-slate-700"}">${saved ? "★ Saved" : "☆ Save"}</button>
                 <a href="${escapeHtml(n.url)}" target="_blank" rel="noopener" class="text-xs font-semibold text-slate-700 hover:text-amber-700">Read →</a>
               </div>
             </div>
@@ -985,7 +1294,6 @@
       const counts = {};
       for (const tp of TRIVIA_TOPICS) counts[tp] = 0;
       for (const t of triviaItems) if (counts[t.topic] !== undefined) counts[t.topic]++;
-
       document.getElementById("triviaSubHeaders").innerHTML = TRIVIA_TOPICS.map(tp => {
         const cnt = tp === "All" ? triviaItems.length : (counts[tp] || 0);
         const cls = activeTriviaTopic === tp ? "bg-teal-400 text-slate-950 border-teal-400 font-bold" : "bg-white/10 text-teal-100 border-white/20 hover:bg-white/20";
@@ -993,60 +1301,69 @@
       }).join("");
 
       const q = document.getElementById("triviaSearch").value.trim().toLowerCase();
-      const filtered = triviaItems.filter(t => {
-        if (savedOnly && !isSaved(`triv::${t.topic}::${t.title}`)) return false;
-        if (activeTriviaTopic !== "All" && t.topic !== activeTriviaTopic) return false;
-        if (q && !`${t.topic} ${t.title} ${t.trivia}`.toLowerCase().includes(q)) return false;
-        return true;
-      });
+      const topicsToShow = activeTriviaTopic === "All" ? TRIVIA_TOPICS.slice(1) : [activeTriviaTopic];
 
-      document.getElementById("triviaActiveTitle").textContent = activeTriviaTopic === "All" ? "All Trivia Sub-Headers (17 Topics)" : `${activeTriviaTopic} Trivia`;
-      document.getElementById("triviaCountLabel").textContent = `${filtered.length} entries`;
+      const htmlSections = topicsToShow.map(tp => {
+        const list = triviaItems.filter(t => t.topic === tp && (!savedOnly || isSaved(`triv::${t.topic}::${t.title}`)) && (!q || `${t.title} ${t.trivia}`.toLowerCase().includes(q)));
+        if (!list.length) return "";
+        const cards = list.slice(0, 12).map(t => {
+          const key = `triv::${t.topic}::${t.title}`;
+          const saved = isSaved(key);
+          const rid = regItem({ key, title: t.title, section: `Trivia · ${t.topic}`, detail: t.trivia, url: t.url || "" });
+          return `
+            <div class="bg-white rounded-xl border border-slate-200 border-t-4 border-t-teal-600 p-4 shadow-sm flex flex-col gap-2">
+              <div class="flex items-center justify-between"><span class="text-xs font-bold px-2 py-0.5 rounded bg-teal-100 text-teal-900">${escapeHtml(t.topic)}</span>${t.url ? `<a href="${escapeHtml(t.url)}" target="_blank" rel="noopener" class="text-xs font-semibold text-teal-700 hover:underline">Wiki →</a>` : ""}</div>
+              <h4 class="font-bold text-base text-slate-900">${escapeHtml(t.title)}</h4>
+              <p class="text-xs md:text-sm text-slate-700 flex-1 bg-slate-50 border border-slate-200 rounded-lg p-2.5">💡 ${escapeHtml(t.trivia)}</p>
+              <button onclick="toggleRegSave('${rid}')" class="self-start text-xs px-2.5 py-1 rounded-lg border ${saved ? "bg-amber-100 border-amber-300 text-amber-900" : "bg-white border-slate-300 text-slate-700"}">${saved ? "★ Saved" : "☆ Save"}</button>
+            </div>`;
+        }).join("");
 
-      document.getElementById("triviaGrid").innerHTML = filtered.slice(0, 90).map(t => {
-        const key = `triv::${t.topic}::${t.title}`;
-        const saved = isSaved(key);
         return `
-          <div class="bg-white rounded-xl border border-slate-200 border-t-4 border-t-teal-600 p-4 shadow-sm flex flex-col gap-2">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold px-2.5 py-0.5 rounded bg-teal-100 text-teal-900">${escapeHtml(t.topic)}</span>
-              ${t.url ? `<a href="${escapeHtml(t.url)}" target="_blank" rel="noopener" class="text-xs font-semibold text-teal-700 hover:underline">Wiki →</a>` : ""}
+          <section class="space-y-3">
+            <div class="flex items-center justify-between bg-white border-l-4 border-l-teal-600 border border-slate-200 rounded-xl px-4 py-2.5 shadow-sm">
+              <h3 class="text-lg font-bold text-slate-900">${escapeHtml(tp)} <span class="text-xs font-normal text-slate-500">(${list.length})</span></h3>
+              <button onclick="refreshTriviaTopic('${escapeHtml(tp)}', false)" class="text-xs font-semibold text-teal-800 bg-teal-50 hover:bg-teal-100 border border-teal-200 px-3 py-1 rounded-lg">↻ Fetch More ${escapeHtml(tp)}</button>
             </div>
-            <h4 class="font-bold text-base text-slate-900">${escapeHtml(t.title)}</h4>
-            <p class="text-xs md:text-sm text-slate-700 flex-1 bg-slate-50 border border-slate-200 rounded-lg p-2.5">💡 ${escapeHtml(t.trivia)}</p>
-            <button onclick="toggleSaveItem('${escapeHtml(key)}','${escapeHtml(t.title)}','Trivia · ${escapeHtml(t.topic)}','${escapeHtml(t.trivia)}','${escapeHtml(t.url || "")}')"
-              class="self-start text-xs px-2.5 py-1 rounded-lg border ${saved ? "bg-amber-100 border-amber-300 text-amber-900" : "bg-white border-slate-300 text-slate-700"}">${saved ? "★ Saved" : "☆ Save"}</button>
-          </div>`;
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">${cards}</div>
+          </section>`;
       }).join("");
+
+      document.getElementById("triviaGroupedContainer").innerHTML = htmlSections || `<div class="text-center py-12 bg-white rounded-xl border border-slate-200 text-slate-500 text-sm">No matching trivia.</div>`;
     }
 
     function renderGames() {
-      document.getElementById("gameEraTabs").innerHTML = GAME_ERAS.map(e => `
-        <button onclick="activeGameEra='${e}';renderGames()" class="px-3 py-1 rounded-full text-xs font-semibold border ${activeGameEra === e ? "bg-cyan-400 text-slate-950 border-cyan-400" : "bg-white/10 text-cyan-100 border-white/20 hover:bg-white/20"}">${e}</button>`).join("");
+      document.getElementById("gameFilterTabs").innerHTML = GAME_FILTERS.map(f => `
+        <button onclick="activeGameFilter='${f}';renderGames()" class="px-3 py-1 rounded-full text-xs font-semibold border ${activeGameFilter === f ? "bg-amber-400 text-slate-950 border-amber-400" : "bg-white/10 text-cyan-100 border-white/20 hover:bg-white/20"}">${f}</button>`).join("");
 
       const q = document.getElementById("gameSearch").value.trim().toLowerCase();
       const filtered = gameItems.filter(g => {
         if (savedOnly && !isSaved(`game::${g.title}`)) return false;
-        if (activeGameEra !== "All" && g.era !== activeGameEra) return false;
-        if (q && !`${g.title} ${g.studio} ${g.trivia} ${g.year}`.toLowerCase().includes(q)) return false;
+        if (activeGameFilter === "GOTY Winners" && g.tier !== "GOTY") return false;
+        if (activeGameFilter === "AAA Blockbusters" && g.tier !== "AAA" && g.tier !== "GOTY") return false;
+        if (activeGameFilter === "2026 Releases" && g.era !== "2026 Releases") return false;
+        if (activeGameFilter === "Classics" && g.tier !== "Classic") return false;
+        if (q && !`${g.title} ${g.studio} ${g.trivia} ${g.year} ${g.tier}`.toLowerCase().includes(q)) return false;
         return true;
       });
 
       document.getElementById("gamesGrid").innerHTML = filtered.slice(0, 90).map(g => {
         const key = `game::${g.title}`;
         const saved = isSaved(key);
+        const rid = regItem({ key, title: `${g.title} (${g.year})`, section: "Video Games", detail: g.trivia, url: g.url || "" });
+        const tierBadge = g.tier === "GOTY"
+          ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300">🏆 GOTY Winner</span>`
+          : (g.tier === "AAA"
+            ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded bg-violet-100 text-violet-900 border border-violet-200">⭐ AAA Title</span>`
+            : `<span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700">${escapeHtml(g.era)}</span>`);
         return `
-          <div class="bg-white rounded-xl border border-slate-200 border-t-4 border-t-violet-600 p-4 shadow-sm flex flex-col gap-2">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold px-2.5 py-0.5 rounded bg-violet-100 text-violet-900">${escapeHtml(g.era)}</span>
-              <span class="text-xs font-bold text-slate-500">${escapeHtml(g.year)}</span>
-            </div>
+          <div class="bg-white rounded-xl border border-slate-200 ${g.tier === "GOTY" ? "border-t-4 border-t-amber-500" : (g.tier === "AAA" ? "border-t-4 border-t-violet-600" : "")} p-4 shadow-sm flex flex-col gap-2">
+            <div class="flex items-center justify-between gap-2">${tierBadge}<span class="text-xs font-bold text-slate-500">${escapeHtml(g.year)}</span></div>
             <h4 class="font-bold text-base text-slate-900">${escapeHtml(g.title)}</h4>
             <p class="text-xs font-medium text-slate-500">${escapeHtml(g.studio)}</p>
-            <p class="text-xs md:text-sm text-slate-700 flex-1 bg-violet-50/50 border border-violet-100 rounded-lg p-2.5">🎮 ${escapeHtml(g.trivia)}</p>
+            <p class="text-xs md:text-sm text-slate-700 flex-1 bg-slate-50 border border-slate-200 rounded-lg p-2.5">🎮 ${escapeHtml(g.trivia)}</p>
             <div class="flex items-center justify-between">
-              <button onclick="toggleSaveItem('${escapeHtml(key)}','${escapeHtml(g.title)} (${g.year})','Video Games','${escapeHtml(g.trivia)}','${escapeHtml(g.url || "")}')"
-                class="text-xs px-2.5 py-1 rounded-lg border ${saved ? "bg-amber-100 border-amber-300 text-amber-900" : "bg-white border-slate-300 text-slate-700"}">${saved ? "★ Saved" : "☆ Save"}</button>
+              <button onclick="toggleRegSave('${rid}')" class="text-xs px-2.5 py-1 rounded-lg border ${saved ? "bg-amber-100 border-amber-300 text-amber-900" : "bg-white border-slate-300 text-slate-700"}">${saved ? "★ Saved" : "☆ Save"}</button>
               <a href="${escapeHtml(g.url || "https://en.wikipedia.org/wiki/Special:Search?search=" + encodeURIComponent(g.title + " video game"))}" target="_blank" rel="noopener" class="text-xs font-semibold text-violet-700 hover:underline">Wiki / Link →</a>
             </div>
           </div>`;
@@ -1062,16 +1379,11 @@
         </button>`).join("");
 
       const q = document.getElementById("memSearchInput").value.trim().toLowerCase();
-      const filtered = memItems.filter(m => {
-        if (savedOnly && !isSaved(`mem::${m.url}`)) return false;
-        if (activeMemCat !== "All" && !m.categories.includes(activeMemCat)) return false;
-        if (q && !`${m.title} ${m.summary} ${m.meta_date || ""}`.toLowerCase().includes(q)) return false;
-        return true;
-      });
-
+      const filtered = memItems.filter(m => (!savedOnly || isSaved(`mem::${m.url}`)) && (activeMemCat === "All" || m.categories.includes(activeMemCat)) && (!q || `${m.title} ${m.summary} ${m.meta_date || ""}`.toLowerCase().includes(q)));
       document.getElementById("memoriamGrid").innerHTML = filtered.slice(0, 60).map(m => {
         const key = `mem::${m.url}`;
         const saved = isSaved(key);
+        const rid = regItem({ key, title: m.title, section: "Died in 2026", detail: m.summary, url: m.url });
         const tags = m.categories.map(c => `<span class="text-[11px] font-semibold px-2 py-0.5 rounded border ${BADGE_COLORS[c] || BADGE_COLORS.General}">${c}</span>`).join("");
         return `
           <div class="bg-white rounded-xl border border-slate-200 border-l-4 border-l-purple-700 p-4 shadow-sm flex flex-col gap-2">
@@ -1080,8 +1392,7 @@
             <h4 class="font-bold text-base text-slate-900"><a href="${escapeHtml(m.url)}" target="_blank" rel="noopener" class="hover:text-purple-700">${escapeHtml(m.title)}</a></h4>
             <p class="text-xs md:text-sm text-slate-600 flex-1">${escapeHtml(m.summary)}</p>
             <div class="flex items-center justify-between pt-2 border-t border-slate-100">
-              <button onclick="toggleSaveItem('${escapeHtml(key)}','${escapeHtml(m.title)}','Died in 2026','${escapeHtml(m.summary)}','${escapeHtml(m.url)}')"
-                class="text-xs px-2.5 py-1 rounded-lg border ${saved ? "bg-amber-100 border-amber-300 text-amber-900" : "bg-white border-slate-300 text-slate-700"}">${saved ? "★ Saved" : "☆ Save"}</button>
+              <button onclick="toggleRegSave('${rid}')" class="text-xs px-2.5 py-1 rounded-lg border ${saved ? "bg-amber-100 border-amber-300 text-amber-900" : "bg-white border-slate-300 text-slate-700"}">${saved ? "★ Saved" : "☆ Save"}</button>
               <a href="${escapeHtml(m.url)}" target="_blank" rel="noopener" class="text-xs font-semibold text-purple-700 hover:underline">Read Full →</a>
             </div>
           </div>`;
@@ -1097,28 +1408,22 @@
       document.getElementById("filmDecadeTabs").innerHTML = DECADES.map(d => `
         <button onclick="filmDecade='${d}';renderFilms()" class="px-3 py-1 rounded-full text-xs font-semibold border ${filmDecade === d ? "bg-white text-rose-950 border-white" : "bg-white/10 text-rose-100 border-white/20"}">${d}</button>`).join("");
 
-      const catalog = Array.isArray(window.FILMS_CATALOG) ? window.FILMS_CATALOG : [];
-      const notice = document.getElementById("filmDataNotice");
-      if (!catalog.length) {
-        notice.classList.remove("hidden");
-        notice.innerHTML = `<strong>400-Movie Pack Ready:</strong> Reply <code>SEND FILMS</code> in chat to get <code>films_data.js</code> (Top 20 Hollywood &amp; Top 20 Bollywood per decade 1930s–2020s) and add it to your <code>quizpulse</code> folder!`;
-        document.getElementById("filmsGrid").innerHTML = "";
-        return;
-      }
-      notice.classList.add("hidden");
       const q = document.getElementById("filmSearch").value.trim().toLowerCase();
-      const filtered = catalog.filter(f => (!savedOnly || isSaved(`film::${f.industry}::${f.title}`)) && (filmIndustry === "all" || f.industry === filmIndustry) && (filmDecade === "All" || f.decade === filmDecade) && (!q || `${f.title} ${f.director} ${f.trivia} ${f.year}`.toLowerCase().includes(q)));
-      document.getElementById("filmsGrid").innerHTML = filtered.slice(0, 120).map(f => {
+      const filtered = filmItems.filter(f => (!savedOnly || isSaved(`film::${f.industry}::${f.title}`)) && (filmIndustry === "all" || f.industry === filmIndustry) && (filmDecade === "All" || f.decade === filmDecade) && (!q || `${f.title} ${f.director} ${f.trivia} ${f.year}`.toLowerCase().includes(q)));
+      document.getElementById("filmsGrid").innerHTML = filtered.map(f => {
         const key = `film::${f.industry}::${f.title}`;
         const saved = isSaved(key);
+        const rid = regItem({ key, title: `${f.title} (${f.year})`, section: `Films · ${f.decade}`, detail: `Dir: ${f.director} — ${f.trivia}`, url: "" });
         return `
           <div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-sm flex flex-col gap-2">
             <div class="flex items-center justify-between"><span class="text-[11px] font-bold px-2 py-0.5 rounded ${f.industry === "hollywood" ? "bg-rose-100 text-rose-800" : "bg-amber-100 text-amber-900"}">${f.industry === "hollywood" ? "Hollywood" : "Bollywood"} · ${f.decade}</span><span class="text-xs font-bold text-slate-500">${f.year}</span></div>
             <h4 class="font-bold text-base text-slate-900">${escapeHtml(f.title)}</h4>
             <p class="text-xs text-slate-500">Dir: ${escapeHtml(f.director)}</p>
             <p class="text-xs text-slate-700 flex-1 bg-slate-50 border border-slate-200 rounded-lg p-2">💡 ${escapeHtml(f.trivia)}</p>
-            <button onclick="toggleSaveItem('${escapeHtml(key)}','${escapeHtml(f.title)} (${f.year})','Films · ${f.decade}','${escapeHtml(f.trivia)}')"
-              class="self-start text-xs px-2.5 py-1 rounded-lg border ${saved ? "bg-amber-100 border-amber-300 text-amber-900" : "bg-white border-slate-300 text-slate-700"}">${saved ? "★ Saved" : "☆ Save"}</button>
+            <div class="flex items-center justify-between pt-1">
+              <button onclick="toggleRegSave('${rid}')" class="text-xs px-2.5 py-1 rounded-lg border ${saved ? "bg-amber-100 border-amber-300 text-amber-900" : "bg-white border-slate-300 text-slate-700"}">${saved ? "★ Saved" : "☆ Save"}</button>
+              <a href="https://en.wikipedia.org/wiki/Special:Search?search=${encodeURIComponent(f.title + " " + f.year + " film")}" target="_blank" rel="noopener" class="text-xs font-semibold text-rose-700 hover:underline">Wiki →</a>
+            </div>
           </div>`;
       }).join("");
     }
@@ -1131,13 +1436,13 @@
       document.getElementById("musicGrid").innerHTML = filtered.map(m => {
         const key = `music::${m.title}`;
         const saved = isSaved(key);
+        const rid = regItem({ key, title: m.title, section: `Music · ${m.decade}`, detail: m.trivia, url: "" });
         return `
           <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex flex-col gap-2">
             <div class="flex items-center justify-between"><span class="text-xs font-bold px-2.5 py-0.5 rounded bg-purple-100 text-purple-800">${m.decade}</span><span class="text-xs text-slate-500">${escapeHtml(m.region)}</span></div>
             <h4 class="font-bold text-base text-slate-900">${escapeHtml(m.title)}</h4>
             <p class="text-xs md:text-sm text-slate-700 flex-1 bg-purple-50/50 border border-purple-100 rounded-lg p-2.5">🎵 ${escapeHtml(m.trivia)}</p>
-            <button onclick="toggleSaveItem('${escapeHtml(key)}','${escapeHtml(m.title)}','Music · ${m.decade}','${escapeHtml(m.trivia)}')"
-              class="self-start text-xs px-2.5 py-1 rounded-lg border ${saved ? "bg-amber-100 border-amber-300 text-amber-900" : "bg-white border-slate-300 text-slate-700"}">${saved ? "★ Saved" : "☆ Save"}</button>
+            <button onclick="toggleRegSave('${rid}')" class="self-start text-xs px-2.5 py-1 rounded-lg border ${saved ? "bg-amber-100 border-amber-300 text-amber-900" : "bg-white border-slate-300 text-slate-700"}">${saved ? "★ Saved" : "☆ Save"}</button>
           </div>`;
       }).join("");
     }
@@ -1154,13 +1459,14 @@
         .filter(w => (!savedOnly || isSaved(`wr::${w.author}`)) && (activeCountry === "All" || w.country === activeCountry) && (!eng || w.english) && (!q || `${w.author} ${w.country} ${w.works} ${w.trivia}`.toLowerCase().includes(q)))
         .map(w => {
           const key = `wr::${w.author}`; const saved = isSaved(key);
+          const rid = regItem({ key, title: w.author, section: `Literature · ${w.country}`, detail: `${w.works} — ${w.trivia}`, url: "" });
           return `
             <div class="bg-slate-50 rounded-xl border border-slate-200 p-3 flex flex-col gap-1.5">
               <div class="flex items-center justify-between"><span class="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">${escapeHtml(w.country)}</span>${w.english ? `<span class="text-[10px] font-semibold text-teal-800 bg-teal-50 border border-teal-200 px-1.5 py-0.5 rounded">English</span>` : ""}</div>
               <h4 class="font-bold text-sm text-slate-900">${escapeHtml(w.author)}</h4>
               <p class="text-xs font-medium text-slate-600">${escapeHtml(w.works)}</p>
               <p class="text-xs text-slate-700 flex-1">${escapeHtml(w.trivia)}</p>
-              <button onclick="toggleSaveItem('${escapeHtml(key)}','${escapeHtml(w.author)}','Literature · ${escapeHtml(w.country)}','${escapeHtml(w.works + " — " + w.trivia)}')" class="self-start text-[11px] px-2 py-0.5 rounded border ${saved ? "bg-amber-100 border-amber-300" : "bg-white border-slate-300"}">${saved ? "★ Saved" : "☆ Save"}</button>
+              <button onclick="toggleRegSave('${rid}')" class="self-start text-[11px] px-2 py-0.5 rounded border ${saved ? "bg-amber-100 border-amber-300" : "bg-white border-slate-300"}">${saved ? "★ Saved" : "☆ Save"}</button>
             </div>`;
         }).join("");
 
@@ -1168,13 +1474,14 @@
         .filter(j => (!savedOnly || isSaved(`jn::${j.winner}`)) && (!q || `${j.badge} ${j.winner} ${j.work} ${j.trivia}`.toLowerCase().includes(q)))
         .map(j => {
           const key = `jn::${j.winner}`; const saved = isSaved(key);
+          const rid = regItem({ key, title: `Jnanpith: ${j.winner}`, section: "Jnanpith Award", detail: `${j.work} — ${j.trivia}`, url: "" });
           return `
             <div class="bg-amber-50/50 rounded-xl border border-amber-200 p-3 flex flex-col gap-1.5">
               <span class="text-[11px] font-bold text-amber-900 bg-amber-200/70 px-2 py-0.5 rounded w-fit">${escapeHtml(j.badge)}</span>
               <h4 class="font-bold text-sm text-slate-900">${escapeHtml(j.winner)}</h4>
               <p class="text-xs font-semibold text-amber-900">${escapeHtml(j.work)}</p>
               <p class="text-xs text-slate-700 flex-1">${escapeHtml(j.trivia)}</p>
-              <button onclick="toggleSaveItem('${escapeHtml(key)}','Jnanpith: ${escapeHtml(j.winner)}','Jnanpith','${escapeHtml(j.work + " — " + j.trivia)}')" class="self-start text-[11px] px-2 py-0.5 rounded border ${saved ? "bg-amber-200 border-amber-400" : "bg-white border-slate-300"}">${saved ? "★ Saved" : "☆ Save"}</button>
+              <button onclick="toggleRegSave('${rid}')" class="self-start text-[11px] px-2 py-0.5 rounded border ${saved ? "bg-amber-200 border-amber-400" : "bg-white border-slate-300"}">${saved ? "★ Saved" : "☆ Save"}</button>
             </div>`;
         }).join("");
 
@@ -1182,12 +1489,13 @@
         .filter(t => (!savedOnly || isSaved(`th::${t.play}`)) && (!q || `${t.year} ${t.play} ${t.trivia}`.toLowerCase().includes(q)))
         .map(t => {
           const key = `th::${t.play}`; const saved = isSaved(key);
+          const rid = regItem({ key, title: `${t.play} (${t.year})`, section: "Bengali Theatre", detail: t.trivia, url: "" });
           return `
             <div class="bg-rose-50/40 rounded-xl border border-rose-200 p-3 flex flex-col gap-1.5">
               <span class="text-[11px] font-bold text-rose-900 bg-rose-100 px-2 py-0.5 rounded w-fit">${escapeHtml(t.year)}</span>
               <h4 class="font-bold text-sm text-slate-900">${escapeHtml(t.play)}</h4>
               <p class="text-xs text-slate-700 flex-1">${escapeHtml(t.trivia)}</p>
-              <button onclick="toggleSaveItem('${escapeHtml(key)}','${escapeHtml(t.play)}','Bengali Theatre','${escapeHtml(t.trivia)}')" class="self-start text-[11px] px-2 py-0.5 rounded border ${saved ? "bg-amber-100 border-amber-300" : "bg-white border-slate-300"}">${saved ? "★ Saved" : "☆ Save"}</button>
+              <button onclick="toggleRegSave('${rid}')" class="self-start text-[11px] px-2 py-0.5 rounded border ${saved ? "bg-amber-100 border-amber-300" : "bg-white border-slate-300"}">${saved ? "★ Saved" : "☆ Save"}</button>
             </div>`;
         }).join("");
 
@@ -1195,9 +1503,10 @@
         .filter(s => (!savedOnly || isSaved(`sa::${s.year}::${s.author}`)) && (!q || `${s.year} ${s.author} ${s.book} ${s.trivia}`.toLowerCase().includes(q)))
         .map(s => {
           const key = `sa::${s.year}::${s.author}`; const saved = isSaved(key);
+          const rid = regItem({ key, title: `${s.author} (${s.year})`, section: "Sahitya Akademi Bengali", detail: `${s.book} — ${s.trivia}`, url: "" });
           return `
             <div class="bg-white rounded-xl border border-slate-200 border-l-4 border-l-amber-600 p-3 shadow-sm space-y-1">
-              <div class="flex items-center justify-between"><span class="text-[11px] font-bold bg-amber-100 text-amber-900 px-2 py-0.5 rounded">${s.year}</span><button onclick="toggleSaveItem('${escapeHtml(key)}','${escapeHtml(s.author)} (${s.year})','Sahitya Akademi Bengali','${escapeHtml(s.book + " — " + s.trivia)}')" class="text-[11px] px-2 py-0.5 rounded border ${saved ? "bg-amber-100 border-amber-300" : "bg-white border-slate-300"}">${saved ? "★" : "☆"}</button></div>
+              <div class="flex items-center justify-between"><span class="text-[11px] font-bold bg-amber-100 text-amber-900 px-2 py-0.5 rounded">${s.year}</span><button onclick="toggleRegSave('${rid}')" class="text-[11px] px-2 py-0.5 rounded border ${saved ? "bg-amber-100 border-amber-300" : "bg-white border-slate-300"}">${saved ? "★" : "☆"}</button></div>
               <h4 class="font-bold text-sm text-slate-900">${escapeHtml(s.author)}</h4>
               <p class="text-xs font-semibold text-amber-800">${escapeHtml(s.book)}</p>
               <p class="text-xs text-slate-600">${escapeHtml(s.trivia)}</p>
@@ -1206,12 +1515,10 @@
     }
 
     // =========================================================================
-    // 8. BOOT & DAILY AUTO-UPDATE
+    // 9. BOOT & DAILY AUTO-UPDATE
     // =========================================================================
-    seedMemoriam();
-    seedGames();
-    seedTrivia();
-    updateSavedCount();
+    seedAllBuiltIn();
+    document.getElementById("savedCount").textContent = savedBank.length;
     renderNews();
 
     (function checkDailyAutoUpdate() {
@@ -1228,3 +1535,4 @@
   </script>
 </body>
 </html>
+```
