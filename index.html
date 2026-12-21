@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuizPulse — Curated Quiz Article Hub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen">
+  <!-- Header -->
+  <header class="bg-slate-900 text-white sticky top-0 z-20 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h1 class="text-2xl font-bold tracking-tight flex items-center gap-2">
+          <span>QuizPulse</span>
+          <span class="text-xs font-medium bg-amber-500 text-slate-950 px-2 py-0.5 rounded-full">Quiz Hub</span>
+        </h1>
+        <p class="text-xs text-slate-300">Fetches informative articles &amp; classifies them for quizzing</p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="refreshBtn" onclick="refreshAll()"
+          class="bg-amber-500 hover:bg-amber-400 disabled:opacity-60 text-slate-950 font-semibold text-sm px-4 py-2 rounded-lg transition flex items-center gap-2">
+          <span id="refreshSpinner" class="hidden animate-spin inline-block">⟳</span>
+          <span>Fetch Fresh Articles</span>
+        </button>
+        <button id="savedFilterBtn" onclick="toggleSavedFilter()"
+          class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sm px-3 py-2 rounded-lg transition">
+          Saved Bank (<span id="savedCount">0</span>)
+        </button>
+        <button onclick="exportMarkdown()"
+          class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sm px-3 py-2 rounded-lg transition">
+          Export .MD
+        </button>
+        <button onclick="clearUnsaved()" title="Clear unsaved feed cache"
+          class="bg-slate-800 hover:bg-red-900/70 border border-slate-700 text-xs text-slate-300 px-2.5 py-2 rounded-lg transition">
+          Clear Feed
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
+    <!-- Controls -->
+    <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 space-y-4">
+      <!-- Category Tabs -->
+      <div id="categoryTabs" class="flex flex-wrap gap-2"></div>
+
+      <!-- Search + Source Filter + Topic/RSS Fetcher -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+        <input id="searchInput" type="text" placeholder="Filter loaded articles (e.g. Tagore, treaty, delta, sitar)..."
+          oninput="renderAll()"
+          class="md:col-span-4 px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+
+        <select id="sourceTypeSelect" onchange="renderAll()"
+          class="md:col-span-2 px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+          <option value="all">All Sources</option>
+          <option value="rss">News &amp; RSS</option>
+          <option value="wikipedia">Wikipedia</option>
+        </select>
+
+        <!-- Fetch a specific Wikipedia topic OR custom RSS feed -->
+        <form onsubmit="fetchCustomTopicOrFeed(event)" class="md:col-span-6 flex gap-2">
+          <input id="customInput" type="text" required
+            placeholder="Deep-dive topic (e.g. 'Bengal Renaissance') or paste an RSS URL..."
+            class="flex-1 px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          <button type="submit" id="customBtn"
+            class="bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium px-4 py-2 rounded-lg transition whitespace-nowrap">
+            + Fetch Topic / RSS
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Status Banner -->
+    <div id="statusBanner" class="hidden text-sm px-4 py-3 rounded-lg border"></div>
+
+    <!-- Articles Grid -->
+    <section id="articlesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></section>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="hidden text-center py-16 bg-white rounded-xl border border-slate-200">
+      <p class="text-lg font-semibold text-slate-700">No matching articles</p>
+      <p class="text-sm text-slate-500 mt-1">Try switching tabs or click <strong>Fetch Fresh Articles</strong>.</p>
+    </div>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. CONFIG & STORAGE
+    // =========================================================================
+    const STORAGE_KEY = "quizpulse_articles_v1";
+    const SECTIONS = ["All", "India", "Bengal", "Politics", "Music", "Geography", "History"];
+
+    const BADGE_COLORS = {
+      India: "bg-orange-100 text-orange-800 border-orange-200",
+      Bengal: "bg-rose-100 text-rose-800 border-rose-200",
+      Politics: "bg-indigo-100 text-indigo-800 border-indigo-200",
+      Music: "bg-purple-100 text-purple-800 border-purple-200",
+      Geography: "bg-emerald-100 text-emerald-800 border-emerald-200",
+      History: "bg-amber-100 text-amber-800 border-amber-200",
+      General: "bg-slate-100 text-slate-700 border-slate-200",
+    };
+
+    const RSS_SOURCES = [
+      { name: "The Hindu - National", url: "https://www.thehindu.com/news/national/feeder/default.rss", hint: "India" },
+      { name: "BBC News - India", url: "https://feeds.bbci.co.uk/news/world/asia/india/rss.xml", hint: "India" },
+      { name: "BBC News - World", url: "https://feeds.bbci.co.uk/news/world/rss.xml", hint: "Politics" },
+      { name: "Scroll.in", url: "https://feeds.feedburner.com/ScrollinArticles.rss", hint: "India" },
+      {
+        name: "Google News - Bengal",
+        url: "https://news.google.com/rss/search?q=" + encodeURIComponent("West Bengal OR Kolkata heritage culture history") + "&hl=en-IN&gl=IN&ceid=IN:en",
+        hint: "Bengal"
+      },
+      { name: "NPR Music", url: "https://feeds.npr.org/1039/rss.xml", hint: "Music" },
+      { name: "Atlas Obscura", url: "https://www.atlasobscura.com/feeds/latest", hint: "Geography" },
+      { name: "BBC Science & Env", url: "https://feeds.bbci.co.uk/news/science_and_environment/rss.xml", hint: "Geography" },
+      { name: "Smithsonian History", url: "https://www.smithsonianmag.com/rss/history/", hint: "History" },
+      { name: "Open Culture", url: "https://www.openculture.com/feed", hint: "History" }
+    ];
+
+    const WIKI_SEEDS = {
+      Bengal: [
+        "Bengal Renaissance", "History of Kolkata", "Sundarbans", "Battle of Plassey",
+        "Bishnupur terracotta temples", "Satyajit Ray", "Darjeeling Himalayan Railway", "Murshidabad"
+      ],
+      India: [
+        "Indus Valley Civilisation", "Chola dynasty", "Ajanta Caves",
+        "ISRO", "Maratha Empire", "Vijayanagara Empire"
+      ],
+      Politics: [
+        "Constitution of India", "Constituent Assembly of India", "Treaty of Westphalia",
+        "Non-Aligned Movement", "United Nations Security Council", "Magna Carta"
+      ],
+      Music: [
+        "Hindustani classical music", "Carnatic music", "Rabindra Sangeet",
+        "Jazz", "Ali Akbar Khan", "Raga"
+      ],
+      Geography: [
+        "Brahmaputra River", "Andaman and Nicobar Islands", "Great Rift Valley",
+        "Strait of Malacca", "Western Ghats", "Atacama Desert"
+      ],
+      History: [
+        "Silk Road", "Rosetta Stone", "Maurya Empire",
+        "Library of Alexandria", "Late Bronze Age collapse", "Printing press"
+      ]
+    };
+
+    let articles = loadFromStorage();
+    let activeCategory = "All";
+    let savedOnly = false;
+
+    function loadFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(articles.slice(0, 300)));
+      } catch {
+        // Ignore storage errors in sandboxed iframes/private mode
+      }
+    }
+
+    // =========================================================================
+    // 2. CLASSIFIER (India, Bengal, Politics, Music, Geography, History)
+    // =========================================================================
+    const KEYWORD_WEIGHTS = {
+      Bengal: {
+        "west bengal": 5.0, "kolkata": 4.5, "calcutta": 4.5, "bengal": 4.0, "bengali": 4.0,
+        "sundarbans": 4.0, "darjeeling": 3.5, "rabindranath tagore": 4.5, "tagore": 3.5,
+        "rabindra sangeet": 5.0, "satyajit ray": 4.0, "durga puja": 4.0, "shantiniketan": 4.0,
+        "santiniketan": 4.0, "hooghly": 3.5, "howrah": 3.5, "murshidabad": 4.0, "plassey": 4.0,
+        "siliguri": 3.5, "bankim chandra": 3.5, "vivekananda": 3.0, "subhas chandra bose": 3.0,
+        "netaji": 3.0, "vidyasagar": 3.5, "ram mohan roy": 3.5, "baul": 3.5, "bangladesh": 2.5,
+        "dhaka": 2.5, "kalighat": 3.5, "victoria memorial": 3.5, "bishnupur": 3.5, "fort william": 3.5
+      },
+      India: {
+        "india": 3.5, "indian": 3.0, "bharat": 3.5, "new delhi": 3.5, "delhi": 2.5,
+        "mumbai": 3.0, "chennai": 3.0, "bengaluru": 3.0, "hyderabad": 3.0, "kerala": 3.0,
+        "tamil nadu": 3.0, "maharashtra": 3.0, "gujarat": 3.0, "rajasthan": 3.0, "punjab": 2.5,
+        "assam": 3.0, "odisha": 3.0, "kashmir": 3.0, "ladakh": 3.0, "isro": 3.5, "rbi": 3.0,
+        "rupee": 3.0, "ganga": 3.0, "ganges": 3.0, "indus": 2.5, "deccan": 3.0, "monsoon": 2.0,
+        "himalayas": 2.5, "varanasi": 3.0, "jaipur": 3.0, "ajanta": 3.5, "ellora": 3.5,
+        "chola": 3.5, "maurya": 3.5, "mughal": 3.0, "maratha": 3.5, "vijayanagara": 3.5
+      },
+      Politics: {
+        "politics": 4.0, "political": 3.5, "election": 4.0, "elections": 4.0, "parliament": 4.0,
+        "lok sabha": 4.5, "rajya sabha": 4.5, "constitution": 4.0, "constitutional": 3.5,
+        "supreme court": 3.5, "prime minister": 3.5, "president": 2.5, "governor": 3.0,
+        "cabinet": 3.0, "legislation": 3.5, "amendment": 3.5, "diplomacy": 3.5, "diplomatic": 3.0,
+        "geopolitics": 4.0, "foreign policy": 4.0, "coalition": 3.5, "referendum": 4.0,
+        "democracy": 3.0, "senate": 3.5, "congress": 3.0, "united nations": 3.0, "sanctions": 3.0,
+        "manifesto": 3.5, "judiciary": 3.5, "sovereignty": 3.0, "constituent assembly": 4.0
+      },
+      Music: {
+        "music": 4.5, "musical": 3.5, "musician": 4.0, "song": 3.0, "album": 3.5, "symphony": 4.5,
+        "orchestra": 4.0, "opera": 4.0, "jazz": 4.0, "classical music": 5.0, "hindustani": 4.0,
+        "carnatic": 4.5, "raga": 4.5, "sitar": 4.5, "tabla": 4.5, "sarod": 4.5, "flute": 3.5,
+        "violin": 3.5, "piano": 3.5, "guitar": 3.5, "composer": 4.0, "grammy": 4.0, "concert": 3.5,
+        "vocalist": 3.5, "singer": 3.0, "folk music": 4.5, "ghazal": 4.5, "thumri": 4.5,
+        "ustad": 3.5, "pandit": 2.5, "maestro": 3.5, "melody": 3.0, "billboard": 3.0,
+        "soundtrack": 3.0, "vinyl": 3.0, "mozart": 4.0, "beethoven": 4.0, "ravi shankar": 4.5,
+        "ali akbar khan": 4.5
+      },
+      Geography: {
+        "geography": 4.5, "geographic": 4.0, "river": 3.0, "tributary": 4.0, "delta": 3.5,
+        "mountain": 3.0, "mountain range": 4.0, "volcano": 4.0, "glacier": 4.0, "island": 3.0,
+        "islands": 3.0, "archipelago": 4.5, "peninsula": 4.0, "strait": 4.0, "isthmus": 4.5,
+        "plateau": 4.0, "desert": 3.5, "canyon": 3.5, "fjord": 4.0, "tectonic": 4.0,
+        "latitude": 4.0, "longitude": 4.0, "equator": 4.0, "biosphere": 3.5, "national park": 3.0,
+        "unesco": 3.0, "world heritage": 3.0, "basin": 3.0, "coastline": 3.5, "border": 2.5,
+        "capital city": 3.5, "ocean": 2.5, "lagoon": 3.5, "wetland": 3.5, "topography": 4.0,
+        "western ghats": 4.0, "rift valley": 4.0
+      },
+      History: {
+        "history": 4.0, "historical": 3.5, "historian": 3.5, "ancient": 3.5, "medieval": 4.0,
+        "archaeology": 4.5, "archaeological": 4.5, "excavation": 4.0, "dynasty": 4.0,
+        "empire": 3.5, "kingdom": 3.0, "colonial": 3.5, "independence": 3.0, "revolution": 3.5,
+        "treaty": 3.0, "battle": 3.5, "war": 2.5, "world war": 4.0, "century": 2.5,
+        "artifact": 4.0, "manuscript": 4.0, "inscription": 4.0, "bronze age": 4.5,
+        "stone age": 4.5, "indus valley": 4.5, "harappan": 4.5, "renaissance": 4.0,
+        "monument": 3.0, "archive": 3.5, "rebellion": 3.5, "mutiny": 4.0, "emperor": 3.5,
+        "pharaoh": 4.0, "silk road": 4.0, "prehistoric": 4.0, "chronicle": 3.0, "civilisation": 3.5
+      }
+    };
+
+    const COMPILED_RULES = {};
+    for (const [cat, dict] of Object.entries(KEYWORD_WEIGHTS)) {
+      COMPILED_RULES[cat] = Object.entries(dict).map(([kw, weight]) => {
+        const escaped = kw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        return { regex: new RegExp(`\\b${escaped}\\b`, "gi"), weight };
+      });
+    }
+
+    function classifyArticle(title, summary, sourceHint = "") {
+      const scores = { India: 0, Bengal: 0, Politics: 0, Music: 0, Geography: 0, History: 0 };
+
+      for (const [cat, rules] of Object.entries(COMPILED_RULES)) {
+        for (const { regex, weight } of rules) {
+          const titleHits = (title.match(regex) || []).length;
+          const bodyHits = (summary.match(regex) || []).length;
+          if (titleHits) scores[cat] += titleHits * weight * 2.5;
+          if (bodyHits) scores[cat] += Math.min(bodyHits, 3) * weight;
+        }
+      }
+
+      if (sourceHint && Object.prototype.hasOwnProperty.call(scores, sourceHint)) {
+        scores[sourceHint] += 2.0;
+      }
+
+      const ranked = Object.entries(scores)
+        .filter(([, sc]) => sc >= 2.5)
+        .sort((a, b) => b[1] - a[1]);
+
+      if (!ranked.length) return { primary: "General", categories: ["General"] };
+
+      const primary = ranked[0][0];
+      const topScore = ranked[0][1];
+      const categories = ranked
+        .filter(([, sc]) => sc >= Math.max(2.5, topScore * 0.3))
+        .map(([cat]) => cat);
+
+      return { primary, categories };
+    }
+
+    // =========================================================================
+    // 3. QUIZ CLUE EXTRACTOR
+    // =========================================================================
+    const PROPER_NOUN_RE = /\b([A-Z][a-z]+(?:\s+(?:of|the|in|and|[A-Z][a-z]+)){1,3})\b/g;
+    const YEAR_RE = /\b(1[0-9]{3}|20[0-2][0-9])\b/g;
+    const STOP_STARTS = new Set([
+      "The", "This", "That", "These", "Those", "In", "On", "At",
+      "For", "With", "From", "By", "As", "Read", "Click", "According", "However"
+    ]);
+
+    function generateClues(title, summary, maxCards = 3) {
+      const clean = (summary || "").replace(/\s+/g, " ").trim();
+      if (clean.length < 40) return [];
+      const sentences = clean.split(/(?<=[.!?])\s+/);
+      const cards = [];
+      const used = new Set();
+
+      for (const sent of sentences) {
+        if (sent.length < 45 || sent.length > 290) continue;
+
+        let chosen = null;
+        const nouns = sent.match(PROPER_NOUN_RE) || [];
+        for (const ent of nouns) {
+          const firstWord = ent.split(" ")[0];
+          if (STOP_STARTS.has(firstWord)) continue;
+          if (title.toLowerCase().includes(ent.toLowerCase())) continue;
+          if (!used.has(ent.toLowerCase())) {
+            chosen = ent;
+            break;
+          }
+        }
+
+        if (!chosen) {
+          const years = sent.match(YEAR_RE) || [];
+          for (const yr of years) {
+            if (!used.has(yr)) {
+              chosen = yr;
+              break;
+            }
+          }
+        }
+
+        if (chosen) {
+          used.add(chosen.toLowerCase());
+          cards.push({
+            prompt: sent.replace(chosen, "________"),
+            answer: chosen
+          });
+        }
+        if (cards.length >= maxCards) break;
+      }
+
+      if (!cards.length && sentences.length) {
+        cards.push({
+          prompt: `Identify the subject/event described: ${sentences[0]}`,
+          answer: title
+        });
+      }
+      return cards;
+    }
+
+    // =========================================================================
+    // 4. FETCHERS (Wikipedia CORS API + RSS via rss2json)
+    // =========================================================================
+    function stripHtml(raw) {
+      if (!raw) return "";
+      const doc = new DOMParser().parseFromString(raw, "text/html");
+      return (doc.body.textContent || "").replace(/\s+/g, " ").trim();
+    }
+
+    function safeIsoDate(raw) {
+      if (!raw) return new Date().toISOString();
+      try {
+        const normalized = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(raw.trim())
+          ? raw.trim().replace(" ", "T") + "Z"
+          : raw;
+        const d = new Date(normalized);
+        return isNaN(d.getTime()) ? new Date().toISOString() : d.toISOString();
+      } catch {
+        return new Date().toISOString();
+      }
+    }
+
+    async function fetchRssFeed(source) {
+      const endpoint = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(source.url)}`;
+      const res = await fetch(endpoint);
+      if (!res.ok) throw new Error("RSS fetch failed");
+      const data = await res.json();
+      if (data.status !== "ok" || !Array.isArray(data.items)) return [];
+
+      return data.items.slice(0, 8).map(item => {
+        const title = stripHtml(item.title || "");
+        const summary = stripHtml(item.description || item.content || "").slice(0, 1200);
+        return {
+          title,
+          url: (item.link || "").trim(),
+          summary: summary || title,
+          source_name: source.name,
+          source_type: "rss",
+          source_hint: source.hint || "",
+          published_at: safeIsoDate(item.pubDate),
+          image_url: item.thumbnail || (item.enclosure && item.enclosure.link) || null
+        };
+      }).filter(a => a.title && a.url);
+    }
+
+    async function fetchWikiTopic(topic, hint = "") {
+      const params = new URLSearchParams({
+        action: "query",
+        origin: "*",
+        format: "json",
+        generator: "search",
+        gsrsearch: topic,
+        gsrlimit: "3",
+        prop: "extracts|info|pageimages",
+        exintro: "1",
+        explaintext: "1",
+        exsentences: "5",
+        inprop: "url",
+        pithumbsize: "500"
+      });
+      const res = await fetch(`https://en.wikipedia.org/w/api.php?${params.toString()}`);
+      if (!res.ok) throw new Error("Wikipedia fetch failed");
+      const data = await res.json();
+      const pages = Object.values((data.query && data.query.pages) || {});
+      return pages
+        .map(p => ({
+          title: p.title || "",
+          url: p.fullurl || "",
+          summary: stripHtml(p.extract || "").slice(0, 1500),
+          source_name: "Wikipedia Deep-Dive",
+          source_type: "wikipedia",
+          source_hint: hint,
+          published_at: new Date().toISOString(),
+          image_url: (p.thumbnail && p.thumbnail.source) || null
+        }))
+        .filter(a => a.title && a.url && a.summary.length >= 60);
+    }
+
+    function mergeArticles(newItems) {
+      const existingUrls = new Set(articles.map(a => a.url));
+      let added = 0;
+
+      for (const item of newItems) {
+        if (existingUrls.has(item.url)) continue;
+        existingUrls.add(item.url);
+
+        const { primary, categories } = classifyArticle(item.title, item.summary, item.source_hint);
+        const quiz_cards = generateClues(item.title, item.summary);
+
+        articles.unshift({
+          id: "art_" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36),
+          ...item,
+          primary_category: primary,
+          categories,
+          quiz_cards,
+          is_saved: false
+        });
+        added++;
+      }
+
+      articles.sort((a, b) => new Date(b.published_at) - new Date(a.published_at));
+      saveToStorage();
+      return added;
+    }
+
+    async function refreshAll() {
+      const btn = document.getElementById("refreshBtn");
+      const spinner = document.getElementById("refreshSpinner");
+      btn.disabled = true;
+      spinner.classList.remove("hidden");
+
+      try {
+        const wikiTasks = Object.entries(WIKI_SEEDS).map(([sec, pool]) => {
+          const pick = pool[Math.floor(Math.random() * pool.length)];
+          return fetchWikiTopic(pick, sec);
+        });
+        const rssTasks = RSS_SOURCES.map(src => fetchRssFeed(src));
+
+        const settled = await Promise.allSettled([...wikiTasks, ...rssTasks]);
+        const collected = [];
+        for (const r of settled) {
+          if (r.status === "fulfilled" && Array.isArray(r.value)) {
+            collected.push(...r.value);
+          }
+        }
+
+        const added = mergeArticles(collected);
+        showBanner(`Fetched ${collected.length} items — added ${added} new classified articles!`);
+        renderAll();
+      } catch {
+        showBanner("Some sources could not be reached. Check your internet connection.", "error");
+      } finally {
+        btn.disabled = false;
+        spinner.classList.add("hidden");
+      }
+    }
+
+    async function fetchCustomTopicOrFeed(e) {
+      e.preventDefault();
+      const input = document.getElementById("customInput");
+      const btn = document.getElementById("customBtn");
+      const val = input.value.trim();
+      if (!val) return;
+
+      btn.disabled = true;
+      btn.textContent = "Fetching...";
+      try {
+        let items = [];
+        if (val.startsWith("http://") || val.startsWith("https://")) {
+          items = await fetchRssFeed({ name: "Custom RSS Feed", url: val, hint: "" });
+        } else {
+          items = await fetchWikiTopic(val, "");
+        }
+        const added = mergeArticles(items);
+        if (!items.length) {
+          showBanner("No articles found for that topic or RSS URL.", "error");
+        } else {
+          showBanner(`Found ${items.length} items (${added} new added & classified)!`);
+          input.value = "";
+          renderAll();
+        }
+      } catch {
+        showBanner("Could not fetch that topic or RSS feed.", "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "+ Fetch Topic / RSS";
+      }
+    }
+
+    // =========================================================================
+    // 5. UI ACTIONS & RENDERING
+    // =========================================================================
+    function showBanner(msg, type = "info") {
+      const el = document.getElementById("statusBanner");
+      el.className = type === "error"
+        ? "text-sm px-4 py-3 rounded-lg border bg-red-50 border-red-200 text-red-800"
+        : "text-sm px-4 py-3 rounded-lg border bg-emerald-50 border-emerald-200 text-emerald-800";
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      setTimeout(() => el.classList.add("hidden"), 4500);
+    }
+
+    function escapeHtml(str) {
+      return (str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function selectCategory(sec) {
+      activeCategory = sec;
+      renderAll();
+    }
+
+    function toggleSavedFilter() {
+      savedOnly = !savedOnly;
+      const btn = document.getElementById("savedFilterBtn");
+      btn.className = savedOnly
+        ? "bg-amber-500 text-slate-950 font-semibold text-sm px-3 py-2 rounded-lg transition"
+        : "bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sm px-3 py-2 rounded-lg transition";
+      renderAll();
+    }
+
+    function toggleSave(id) {
+      const art = articles.find(a => a.id === id);
+      if (!art) return;
+      art.is_saved = !art.is_saved;
+      saveToStorage();
+      renderAll();
+    }
+
+    function clearUnsaved() {
+      articles = articles.filter(a => a.is_saved);
+      saveToStorage();
+      renderAll();
+      showBanner("Cleared unsaved articles. Saved Quiz Bank preserved.");
+    }
+
+    function exportMarkdown() {
+      const saved = articles.filter(a => a.is_saved);
+      const lines = ["# QuizPulse — Saved Quiz Bank\n"];
+      if (!saved.length) {
+        lines.push("_No saved articles yet. Click '☆ Save to Bank' on any card first!_");
+      } else {
+        for (const art of saved) {
+          lines.push(`## [${art.primary_category}] ${art.title}`);
+          lines.push(`- **Tags:** ${art.categories.join(", ")}`);
+          lines.push(`- **Source:** ${art.source_name} (${art.url})`);
+          lines.push(`- **Summary:** ${art.summary}\n`);
+          if (art.quiz_cards && art.quiz_cards.length) {
+            lines.push("**Quiz Clues:**");
+            art.quiz_cards.forEach((c, i) => {
+              lines.push(`${i + 1}. **Q:** ${c.prompt}  \n   **A:** \`${c.answer}\``);
+            });
+          }
+          lines.push("\n---\n");
+        }
+      }
+      const blob = new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "quizpulse-bank.md";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function renderAll() {
+      const counts = { India: 0, Bengal: 0, Politics: 0, Music: 0, Geography: 0, History: 0 };
+      let savedTotal = 0;
+      for (const art of articles) {
+        if (art.is_saved) savedTotal++;
+        for (const tag of art.categories) {
+          if (Object.prototype.hasOwnProperty.call(counts, tag)) counts[tag]++;
+        }
+      }
+      document.getElementById("savedCount").textContent = savedTotal;
+
+      document.getElementById("categoryTabs").innerHTML = SECTIONS.map(sec => {
+        const count = sec === "All" ? articles.length : (counts[sec] || 0);
+        const cls = activeCategory === sec
+          ? "bg-slate-900 text-white border-slate-900"
+          : "bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-200";
+        return `
+          <button onclick="selectCategory('${sec}')"
+            class="px-3.5 py-1.5 rounded-full text-sm font-medium border transition ${cls}">
+            ${sec} <span class="opacity-75 text-xs ml-1">(${count})</span>
+          </button>
+        `;
+      }).join("");
+
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const srcType = document.getElementById("sourceTypeSelect").value;
+
+      const filtered = articles.filter(art => {
+        if (savedOnly && !art.is_saved) return false;
+        if (activeCategory !== "All" && !art.categories.includes(activeCategory)) return false;
+        if (srcType !== "all" && art.source_type !== srcType) return false;
+        if (q) {
+          const hay = `${art.title} ${art.summary} ${art.source_name}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const grid = document.getElementById("articlesGrid");
+      const empty = document.getElementById("emptyState");
+
+      if (!filtered.length) {
+        grid.innerHTML = "";
+        empty.classList.remove("hidden");
+        return;
+      }
+
+      empty.classList.add("hidden");
+      grid.innerHTML = filtered.slice(0, 90).map(art => {
+        const tagsHtml = art.categories.map(tag => {
+          const color = BADGE_COLORS[tag] || BADGE_COLORS.General;
+          return `<span class="text-xs font-semibold px-2 py-0.5 rounded-md border ${color}">${escapeHtml(tag)}</span>`;
+        }).join("");
+
+        const cluesHtml = (art.quiz_cards || []).map((card, i) => `
+          <div class="bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-xs space-y-1.5">
+            <p class="text-slate-700 leading-relaxed">
+              <span class="font-semibold text-slate-900">Q${i + 1}:</span> ${escapeHtml(card.prompt)}
+            </p>
+            <button onclick="this.nextElementSibling.classList.toggle('hidden')"
+              class="text-amber-700 hover:text-amber-900 font-semibold underline">
+              Reveal Answer
+            </button>
+            <p class="hidden font-bold text-emerald-700 bg-emerald-50 px-2 py-1 rounded border border-emerald-200">
+              ${escapeHtml(card.answer)}
+            </p>
+          </div>
+        `).join("");
+
+        const saveCls = art.is_saved
+          ? "bg-amber-100 text-amber-900 border-amber-300"
+          : "bg-white hover:bg-slate-100 text-slate-700 border-slate-300";
+
+        return `
+          <article class="bg-white rounded-xl border border-slate-200 shadow-sm flex flex-col overflow-hidden">
+            ${art.image_url ? `<img src="${escapeHtml(art.image_url)}" alt="" class="w-full h-40 object-cover bg-slate-100" onerror="this.remove()">` : ""}
+            <div class="p-4 flex-1 flex flex-col gap-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap gap-1.5">${tagsHtml}</div>
+                <span class="text-[11px] font-medium text-slate-500">${escapeHtml(art.source_name)}</span>
+              </div>
+
+              <h2 class="font-bold text-base leading-snug text-slate-900">
+                <a href="${escapeHtml(art.url)}" target="_blank" rel="noopener noreferrer" class="hover:text-amber-700 transition">
+                  ${escapeHtml(art.title)}
+                </a>
+              </h2>
+
+              <p class="text-sm text-slate-600 line-clamp-4 flex-1">${escapeHtml(art.summary)}</p>
+
+              <details class="border-t border-slate-100 pt-2">
+                <summary class="cursor-pointer text-xs font-semibold text-slate-800 hover:text-amber-700 select-none">
+                  Quiz Clues (${(art.quiz_cards || []).length})
+                </summary>
+                <div class="mt-2 space-y-2">
+                  ${cluesHtml || '<p class="text-xs text-slate-400">No clues extracted.</p>'}
+                </div>
+              </details>
+
+              <div class="flex items-center justify-between pt-2 border-t border-slate-100 gap-2">
+                <button onclick="toggleSave('${art.id}')"
+                  class="text-xs font-medium px-3 py-1.5 rounded-lg border transition ${saveCls}">
+                  ${art.is_saved ? "★ Saved" : "☆ Save to Bank"}
+                </button>
+                <a href="${escapeHtml(art.url)}" target="_blank" rel="noopener noreferrer"
+                  class="text-xs font-semibold text-slate-700 hover:text-amber-700">
+                  Read Full →
+                </a>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    // Boot
+    renderAll();
+    if (articles.length === 0) {
+      refreshAll();
+    }
+  </script>
+</body>
+</html>
